@@ -1,0 +1,154 @@
+name: Validate agent PR
+
+# This workflow uses pull_request_target on purpose.
+# The workflow file and the scripts come from the trusted base branch.
+# The agent can therefore not change its own checks. The pull request files are
+# checked out as data in "pr/". The workflow never runs scripts from "pr/".
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: validate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    # Only ready pull requests from the Copilot agent in this repository.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && startsWith(github.event.pull_request.head.ref, 'copilot/')
+      && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      report: ${{ steps.report.outputs.report }}
+    steps:
+      - name: Check out the trusted base
+        uses: actions/checkout@v4
+        with:
+          path: trusted
+          persist-credentials: false
+      - name: Check out the pull request files as data
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the trusted tools
+        working-directory: trusted
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Validate, build and smoke test
+        run: |
+          set -o pipefail
+          {
+            node trusted/scripts/validate.mjs --apps pr/apps &&
+            node trusted/scripts/build-site.mjs --apps pr/apps --launcher trusted/launcher --out _site &&
+            node trusted/scripts/smoke.mjs --site _site
+          } 2>&1 | tee report.txt
+      - name: Save the report
+        id: report
+        if: always()
+        run: |
+          delimiter="EOF_$(uuidgen)"
+          {
+            echo "report<<$delimiter"
+            head -c 3000 report.txt 2>/dev/null || true
+            echo
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+  automerge:
+    needs: validate
+    if: >-
+      needs.validate.result == 'success'
+      && vars.AUTOMERGE != 'off'
+      && !startsWith(github.event.pull_request.title, '[WIP]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      OWNER: ${{ github.repository_owner }}
+      REPO_NAME: ${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check that only apps/<name>/ files changed
+        id: scope
+        run: |
+          gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
+          if node scripts/scope.mjs < files.txt; then
+            echo "inside=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "inside=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Ask for a human review
+        if: steps.scope.outputs.inside == 'false'
+        run: |
+          gh pr comment "$PR" --repo "$REPO" --body \
+            "Checks passed, but this pull request changes files outside \`apps/<name>/\`. It is not merged automatically. Please review it."
+      - name: Merge and deploy
+        if: steps.scope.outputs.inside == 'true'
+        run: |
+          gh pr merge "$PR" --repo "$REPO" --squash --delete-branch --match-head-commit "$HEAD_SHA"
+          gh workflow run deploy.yml --repo "$REPO" --ref main
+          base="https://${OWNER,,}.github.io/${REPO_NAME}"
+          body="Checks passed. Merged by the pipeline. The app is live in about 2 minutes:"
+          for slug in $(node scripts/scope.mjs --slugs < files.txt); do
+            body+=$'\n'"- ${base}/apps/${slug}/"
+          done
+          gh pr comment "$PR" --repo "$REPO" --body "$body"
+
+  retry:
+    needs: validate
+    if: needs.validate.result == 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    env:
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      REPORT: ${{ needs.validate.outputs.report }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      MAX_RETRIES: ${{ vars.MAX_RETRIES || 2 }}
+      AGENT_PAT: ${{ secrets.AGENT_PAT }}
+      FALLBACK_TOKEN: ${{ github.token }}
+    steps:
+      - name: Ask the agent to fix its work, or stop
+        run: |
+          export GH_TOKEN="${AGENT_PAT:-$FALLBACK_TOKEN}"
+          count=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+            --jq '[.[] | select(.body | contains("<!-- voice-to-app:retry -->"))] | length' \
+            | awk '{ total += $1 } END { print total + 0 }')
+          if [ "$count" -ge "$MAX_RETRIES" ]; then
+            body=$(printf 'The check still fails after %s retries. Please review this pull request.\n\n```\n%s\n```\n\nRun: %s\n' "$MAX_RETRIES" "$REPORT" "$RUN_URL")
+          else
+            mention='@copilot'
+            note=''
+            if [ -z "$AGENT_PAT" ]; then
+              mention='Copilot'
+              note=$'\n\nThe secret AGENT_PAT is missing, so Copilot does not react to this comment. See the how-to guide.'
+            fi
+            body=$(printf '%s The automatic check failed. Fix the problems below. Change only files inside `apps/<name>/`, then push.\n\n```\n%s\n```\n\nRun: %s%s\n\n<!-- voice-to-app:retry -->' "$mention" "$REPORT" "$RUN_URL" "$note")
+          fi
+          gh pr comment "$PR" --repo "$REPO" --body "$body"

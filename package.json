@@ -1,0 +1,20 @@
+{
+  "name": "voice-to-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Speak a request. Get an installed PWA. The Copilot agent writes the app, GitHub Actions publishes it.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "validate": "node scripts/validate.mjs",
+    "build": "node scripts/build-site.mjs --out _site",
+    "smoke": "node scripts/smoke.mjs --site _site",
+    "serve": "node scripts/serve.mjs --site _site"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

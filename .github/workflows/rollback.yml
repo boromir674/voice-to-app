@@ -1,0 +1,52 @@
+name: Rollback app
+
+# Restores the files of one app from a version tag, then deploys.
+# The Launcher starts this workflow. You can also start it by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'App folder name, for example todo'
+        required: true
+      tag:
+        description: 'Version tag, for example app/todo/v2'
+        required: true
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: rollback
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      APP: ${{ inputs.app }}
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check the inputs
+        run: |
+          [[ "$APP" =~ ^[a-z0-9][a-z0-9-]{1,38}$ ]] || { echo "Invalid app name."; exit 1; }
+          [[ "$TAG" =~ ^app/${APP}/v[0-9]+$ ]] || { echo "The tag does not belong to the app."; exit 1; }
+          git cat-file -e "refs/tags/$TAG:apps/$APP" || { echo "The tag has no apps/$APP folder."; exit 1; }
+      - name: Restore the app files
+        run: |
+          git rm -r --quiet --ignore-unmatch -- "apps/$APP"
+          git checkout "refs/tags/$TAG" -- "apps/$APP"
+          if git diff --cached --quiet; then
+            echo "The app already matches $TAG. Nothing to do."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Roll back $APP to $TAG"
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main

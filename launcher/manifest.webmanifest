@@ -1,0 +1,10 @@
+{
+  "name": "Voice to App",
+  "short_name": "Voice to App",
+  "description": "Say what you need. The Copilot agent builds an app and publishes it.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f6feb"
+}

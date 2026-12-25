@@ -1,0 +1,30 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; --accent: #1f6feb; --line: color-mix(in srgb, currentColor 25%, transparent); }
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  max-width: 40rem;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+header, .row, .actions { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+h1 { font-size: 1.4rem; margin: 0; }
+h2 { font-size: 1.1rem; margin: 1.5rem 0 0.5rem; }
+label { display: block; margin: 0.75rem 0 0.25rem; font-weight: 600; }
+select, textarea, input, button { font: inherit; min-height: 44px; border-radius: 0.5rem; border: 1px solid var(--line); padding: 0.5rem 0.75rem; background: Canvas; color: CanvasText; }
+select, textarea, input { width: 100%; }
+button { cursor: pointer; }
+button[type="submit"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: default; }
+.actions { margin-top: 0.75rem; }
+.actions button { flex: 1; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.cards li { border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.75rem; display: flex; gap: 0.75rem; align-items: center; }
+.cards .grow { flex: 1; min-width: 0; }
+.cards .grow small { display: block; opacity: 0.75; overflow-wrap: anywhere; }
+.cards img { width: 44px; height: 44px; border-radius: 10px; }
+.cards a, .cards button { min-height: 44px; display: inline-flex; align-items: center; padding: 0 0.75rem; border-radius: 0.5rem; border: 1px solid var(--line); text-decoration: none; color: inherit; }
+.badge { font-size: 0.8rem; border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.6rem; }
+#status { min-height: 1.5rem; margin: 0.75rem 0 0; overflow-wrap: anywhere; }
+#status.error { color: #d1242f; }
+dialog { width: min(32rem, 92vw); border: 1px solid var(--line); border-radius: 0.75rem; }
+dialog::backdrop { background: rgb(0 0 0 / 50%); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

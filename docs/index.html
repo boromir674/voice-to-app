@@ -1,0 +1,1974 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Voice to App documentation</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: Canvas;
+  --fg: CanvasText;
+  --muted: color-mix(in srgb, CanvasText 62%, transparent);
+  --line: color-mix(in srgb, CanvasText 18%, transparent);
+  --soft: color-mix(in srgb, CanvasText 5%, transparent);
+  --accent: #1f6feb;
+  --tutorial: #8250df;
+  --how-to: #1a7f37;
+  --reference: #0969da;
+  --explanation: #bc4c00;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --accent: #58a6ff; --tutorial: #bf8fff; --how-to: #3fb950; --reference: #58a6ff; --explanation: #f0883e; }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font); }
+a { color: var(--accent); }
+.skip { position: absolute; left: -999px; top: 0; background: var(--bg); padding: 0.5rem 1rem; z-index: 10; }
+.skip:focus { left: 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.layout { display: grid; grid-template-columns: 19rem minmax(0, 1fr); min-height: 100dvh; }
+nav { border-right: 1px solid var(--line); background: var(--soft); position: sticky; top: 0; align-self: start; max-height: 100dvh; overflow-y: auto; padding: 1rem 1rem 2rem; }
+nav summary { display: none; }
+.brand { display: block; margin-bottom: 0.75rem; font-weight: 700; font-size: 1.15rem; text-decoration: none; color: inherit; }
+.brand small { display: block; font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+#filter { width: 100%; min-height: 44px; font: inherit; padding: 0.4rem 0.7rem; border-radius: 0.5rem; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+.nav-group { margin-top: 1.25rem; }
+.nav-group h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 0.25rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.nav-group h2 small { font-size: 0.75rem; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); }
+.nav-group h3 { font-size: 0.8rem; font-weight: 600; margin: 0.75rem 0 0.1rem; color: var(--muted); }
+.nav-group ul { list-style: none; margin: 0; padding: 0; }
+.nav-group a { display: block; padding: 0.45rem 0.6rem; min-height: 44px; line-height: 1.3; border-radius: 0.4rem; color: inherit; text-decoration: none; border-left: 3px solid transparent; display: flex; align-items: center; }
+.nav-group a:hover { background: var(--soft); }
+.nav-group a[aria-current="page"] { font-weight: 600; background: var(--soft); border-left-color: var(--kind-color, var(--accent)); }
+[data-kind="tutorial"] { --kind-color: var(--tutorial); }
+[data-kind="how-to"] { --kind-color: var(--how-to); }
+[data-kind="reference"] { --kind-color: var(--reference); }
+[data-kind="explanation"] { --kind-color: var(--explanation); }
+.dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--kind-color, var(--accent)); display: inline-block; flex: none; }
+
+main { padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; max-width: 56rem; width: 100%; outline: none; }
+.js .page { display: none; }
+.js .page.active { display: block; }
+.page + .page { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+.js .page + .page { margin-top: 0; padding-top: 0; border-top: 0; }
+.kind { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0 0 0.25rem; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--kind-color); }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0.25rem 0 1rem; }
+h2 { font-size: 1.4rem; margin: 2.25rem 0 0.5rem; padding-top: 0.25rem; }
+h3 { font-size: 1.1rem; margin: 1.5rem 0 0.4rem; }
+.lead { font-size: 1.15rem; color: var(--muted); }
+p, ul, ol { margin: 0.75rem 0; }
+li { margin: 0.3rem 0; }
+li > ul, li > ol { margin: 0.3rem 0; }
+code { font: 0.9em var(--mono); background: var(--soft); border: 1px solid var(--line); border-radius: 0.3rem; padding: 0.05em 0.35em; overflow-wrap: anywhere; }
+pre { position: relative; background: var(--soft); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.9rem 1rem; overflow-x: auto; }
+pre code { background: none; border: 0; padding: 0; font-size: 0.88rem; overflow-wrap: normal; }
+.copy { position: absolute; top: 0.4rem; right: 0.4rem; min-height: 32px; font: 0.75rem var(--font); border: 1px solid var(--line); border-radius: 0.4rem; background: var(--bg); color: var(--fg); cursor: pointer; padding: 0 0.6rem; }
+blockquote { margin: 1rem 0; padding: 0.1rem 1rem; border-left: 4px solid var(--kind-color, var(--accent)); background: var(--soft); border-radius: 0 0.4rem 0.4rem 0; }
+kbd { font: 0.85em var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 0.3rem; padding: 0.05em 0.4em; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { border: 1px solid var(--line); padding: 0.5rem 0.7rem; text-align: left; vertical-align: top; }
+th { background: var(--soft); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem; margin: 1.5rem 0; }
+.card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem; border: 1px solid var(--line); border-top: 4px solid var(--kind-color); border-radius: 0.5rem; text-decoration: none; color: inherit; min-height: 44px; }
+.card:hover { background: var(--soft); }
+.card strong { font-size: 1.1rem; }
+.card span:last-child { color: var(--muted); font-size: 0.93rem; }
+
+.diagram { margin: 1.5rem 0; }
+.diagram svg { width: 100%; height: auto; color: var(--fg); }
+.diagram text { fill: currentColor; font: 12px var(--font); text-anchor: middle; }
+.diagram .labels text { font-size: 11px; fill: var(--muted); }
+.diagram .labels .warn { fill: var(--explanation); font-weight: 600; text-anchor: start; }
+.diagram .dash { stroke-dasharray: 5 4; stroke: var(--explanation); }
+.diagram .svc circle { fill: var(--soft); stroke: currentColor; stroke-width: 1.5; }
+.diagram .own rect { fill: var(--soft); stroke: var(--reference); stroke-width: 2; }
+.diagram figcaption { font-size: 0.88rem; color: var(--muted); }
+
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.pager a { display: flex; flex-direction: column; min-height: 44px; padding: 0.5rem 0.9rem; border: 1px solid var(--line); border-radius: 0.5rem; text-decoration: none; color: inherit; max-width: 48%; }
+.pager a:hover { background: var(--soft); }
+.pager small { color: var(--muted); }
+.pager .next { margin-left: auto; text-align: right; }
+.none { color: var(--muted); }
+
+@media (max-width: 800px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; }
+  nav summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--accent); font-weight: 600; }
+  h1 { font-size: 1.6rem; }
+  .pager { flex-direction: column; }
+  .pager a { max-width: none; }
+}
+@media print {
+  nav, .skip, .pager, .copy { display: none; }
+  .layout { display: block; }
+  .page, .js .page { display: block !important; break-before: page; margin: 0; padding: 0; border: 0; }
+  #home { break-before: auto; }
+  main { max-width: none; padding: 0; }
+  a { color: inherit; }
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+<nav id="menu" aria-label="Documentation">
+<a class="brand" href="#home">Voice to App <small>documentation</small></a>
+<details id="menu-box" open>
+<summary>Menu</summary>
+<label class="visually-hidden" for="filter">Filter pages</label>
+<input id="filter" type="search" placeholder="Filter pages" autocomplete="off">
+<div class="nav-group" data-kind="tutorial"><h2><span class="dot"></span>Tutorial<small>Learn by doing</small></h2>
+<ul>
+<li><a href="#tutorial-first-app" data-id="tutorial-first-app">Build your first app</a></li>
+</ul>
+</div>
+<div class="nav-group" data-kind="how-to"><h2><span class="dot"></span>How-to guides<small>Get a task done</small></h2>
+<h3>First setup (do once, in order)</h3>
+<ul>
+<li><a href="#set-up-the-repository" data-id="set-up-the-repository">Set up the repository</a></li>
+<li><a href="#let-actions-run-on-copilot-pull-requests" data-id="let-actions-run-on-copilot-pull-requests">Let Actions run on Copilot PRs</a></li>
+<li><a href="#create-access-tokens" data-id="create-access-tokens">Create the access tokens</a></li>
+<li><a href="#install-the-launcher-on-your-phone" data-id="install-the-launcher-on-your-phone">Install the Launcher</a></li>
+<li><a href="#get-notifications-on-your-phone" data-id="get-notifications-on-your-phone">Get notifications</a></li>
+<li><a href="#verify-the-pipeline" data-id="verify-the-pipeline">Verify the pipeline</a></li>
+</ul>
+<h3>Daily use</h3>
+<ul>
+<li><a href="#create-an-app-by-voice" data-id="create-an-app-by-voice">Create an app by voice</a></li>
+<li><a href="#improve-an-app" data-id="improve-an-app">Improve an app</a></li>
+<li><a href="#roll-back-an-app" data-id="roll-back-an-app">Roll back an app</a></li>
+</ul>
+<h3>When something is wrong</h3>
+<ul>
+<li><a href="#fix-a-stuck-request" data-id="fix-a-stuck-request">Fix a stuck request</a></li>
+<li><a href="#turn-off-automatic-merge" data-id="turn-off-automatic-merge">Turn off auto-merge, limit retries</a></li>
+</ul>
+</div>
+<div class="nav-group" data-kind="reference"><h2><span class="dot"></span>Reference<small>Look up facts</small></h2>
+<ul>
+<li><a href="#configuration" data-id="configuration">Configuration</a></li>
+<li><a href="#app-contract" data-id="app-contract">App contract</a></li>
+<li><a href="#workflows" data-id="workflows">Workflows and commands</a></li>
+</ul>
+</div>
+<div class="nav-group" data-kind="explanation"><h2><span class="dot"></span>Explanation<small>Understand why</small></h2>
+<ul>
+<li><a href="#architecture" data-id="architecture">Architecture</a></li>
+<li><a href="#security" data-id="security">Security</a></li>
+</ul>
+</div>
+<p class="none" id="no-match" hidden>No page matches.</p>
+</details>
+</nav>
+<main id="content" tabindex="-1">
+<article class="page" id="home" data-kind="home" data-title="Home">
+<h1>Voice to App</h1>
+<p class="lead">Say what you need. A Copilot agent builds it as a Progressive Web App. GitHub Actions publishes it. You install it from your phone.</p>
+<p>This page is the whole documentation in one file. It follows the <a href="https://diataxis.fr/" target="_blank" rel="noopener">Diátaxis</a> framework. Each page has one purpose, and the menu groups the pages by that purpose.</p>
+<div class="cards">
+<a class="card" data-kind="tutorial" href="#tutorial-first-app"><span class="kind"><span class="dot"></span>Tutorial</span><strong>Learn</strong><span>New here? Build your first app in about 40 minutes.</span></a>
+<a class="card" data-kind="how-to" href="#set-up-the-repository"><span class="kind"><span class="dot"></span>How-to guide</span><strong>Do a task</strong><span>Set up the pipeline, create apps, fix problems.</span></a>
+<a class="card" data-kind="reference" href="#configuration"><span class="kind"><span class="dot"></span>Reference</span><strong>Look up a fact</strong><span>Settings, tokens, rules, workflows, commands.</span></a>
+<a class="card" data-kind="explanation" href="#architecture"><span class="kind"><span class="dot"></span>Explanation</span><strong>Understand</strong><span>The design, the vehicle phases, the security risks.</span></a>
+</div>
+<h2>Where do I start?</h2>
+<div class="table-wrap"><table><thead><tr><th>Your situation</th><th>Go to</th></tr></thead><tbody>
+<tr><td>Nothing is set up yet</td><td>Do the six first-setup guides in order. Start with <a href="#set-up-the-repository">Set up the repository</a>.</td></tr>
+<tr><td>Setup is done, and you want to see it work</td><td><a href="#tutorial-first-app">Tutorial: build your first app</a></td></tr>
+<tr><td>You want an app</td><td><a href="#create-an-app-by-voice">Create an app by voice</a></td></tr>
+<tr><td>Something does not work</td><td><a href="#fix-a-stuck-request">Fix a stuck request</a></td></tr>
+<tr><td>You want to know why it works this way</td><td><a href="#architecture">Architecture</a> and <a href="#security">Security</a></td></tr>
+</tbody></table></div>
+<p>Use the search box in the menu to filter the pages. Press <kbd>Ctrl</kbd>+<kbd>P</kbd> to print the whole documentation.</p>
+</article>
+<article class="page" id="tutorial-first-app" data-kind="tutorial" data-title="Build your first app">
+<p class="kind"><span class="dot"></span>Tutorial</p>
+<h1>Tutorial: build your first app from your phone</h1>
+<p>In this tutorial you build a small app with your voice, install it, change it, and undo the change.
+You learn how the pipeline behaves. Follow the steps in order. Each step tells you what you must see.</p>
+<p><strong>Time:</strong> about 40 minutes, most of it waiting for the agent.</p>
+<h2>Before you start</h2>
+<p>You finished the first setup and the check of the pipeline. The <a href="#home">documentation home</a> lists the setup guides in order.</p>
+<h2>Step 1: Open the Launcher</h2>
+<ol>
+<li>Open the <strong>Voice to App</strong> icon on your phone.</li>
+<li>Look at the top of the screen. The list shows <strong>New app</strong>.</li>
+<li>Look at <strong>Your apps</strong>. You see the <strong>Hello</strong> app.</li>
+</ol>
+<p>You now have the screen that you use for every request.</p>
+<h2>Step 2: Say what you want</h2>
+<ol>
+<li>Tap in the text field.</li>
+<li>Tap the microphone key on your keyboard.</li>
+<li>Say: &quot;A counter with a plus button and a minus button.&quot;</li>
+<li>Read the text. If a word is wrong, correct it.</li>
+</ol>
+<p>You see your sentence in the text field. The pipeline gets exactly this text.</p>
+<h2>Step 3: Send the request</h2>
+<ol>
+<li>Tap <strong>Send to the agent</strong>.</li>
+<li>Read the message under the button.</li>
+</ol>
+<p>You see &quot;Sent as issue #&quot; and a number. The agent now has your request.</p>
+<h2>Step 4: Watch the agent work</h2>
+<ol>
+<li>Look at <strong>Agent work</strong>. Tap <strong>Refresh</strong> after one minute.</li>
+<li>You see your request with the word <strong>queued</strong>. Later you see <strong>working</strong>, then <strong>checking</strong>, then <strong>merged</strong>.</li>
+</ol>
+<p>The agent needs 5 to 15 minutes. Put the phone away. You get a notification.</p>
+<h2>Step 5: Open your app</h2>
+<ol>
+<li>Open the notification. It shows an address that ends with <code>/apps/</code> and the name of the app.</li>
+<li>Wait 2 minutes for the site to update. Open the address in Chrome.</li>
+<li>Tap the plus button. The number goes up.</li>
+<li>Open the Chrome menu. Select <strong>Install app</strong>.</li>
+</ol>
+<p>You now have a new icon on your home screen. Open it. It looks like a normal app.</p>
+<h2>Step 6: Change the app</h2>
+<ol>
+<li>Open the Launcher.</li>
+<li>Select <strong>Improve: Counter</strong> in the list at the top. The name can differ.</li>
+<li>Say: &quot;Add a reset button.&quot;</li>
+<li>Tap <strong>Send to the agent</strong>. Wait for the notification.</li>
+<li>Open the app again. If you see the old version, close the app and open it again.</li>
+</ol>
+<p>You see a reset button. The counter keeps its design. The agent changed only what you asked for.</p>
+<h2>Step 7: Undo the change</h2>
+<ol>
+<li>In the Launcher, tap <strong>Versions</strong> on the counter app.</li>
+<li>You see <strong>Version 2</strong> with the word <strong>Current</strong>, and <strong>Version 1</strong>.</li>
+<li>Tap <strong>Roll back</strong> next to <strong>Version 1</strong>. Confirm the question.</li>
+<li>Wait 2 minutes. Open the app.</li>
+</ol>
+<p>The reset button is gone. The counter works as in step 5.</p>
+<h2>What you learned</h2>
+<ul>
+<li>You send one request. The agent works without you.</li>
+<li>A check runs before each app goes live. The agent fixes its own mistakes.</li>
+<li>Each change creates a version. You can go back to any version.</li>
+</ul>
+<h2>Where to go next</h2>
+<ul>
+<li>Do the same for an app of your own. See <a href="#create-an-app-by-voice">How to create an app by voice</a>.</li>
+<li>When something stops, see <a href="#fix-a-stuck-request">How to fix a stuck request</a>.</li>
+<li>To understand the design, read <a href="#architecture">Architecture</a>.</li>
+</ul>
+
+<div class="pager" data-id="tutorial-first-app"></div>
+</article>
+<article class="page" id="set-up-the-repository" data-kind="how-to" data-title="Set up the repository">
+<p class="kind"><span class="dot"></span>How-to guide</p>
+<h1>How to set up the repository</h1>
+<p>Use this guide to put the pipeline on your GitHub account. You do this one time.</p>
+<h2>Before you start</h2>
+<ul>
+<li>You have a GitHub account with a Copilot plan that includes the cloud agent.</li>
+<li>You have Git installed on your computer.</li>
+<li>You have this project folder on your computer.</li>
+</ul>
+<blockquote>
+<p>GitHub Pages is free for public repositories. A private repository needs a paid plan.
+Everything that you publish is then visible to anyone who knows the address. Do not build private apps here.</p>
+</blockquote>
+<h2>Steps</h2>
+<ol>
+<li><p>Create an empty repository on GitHub. Do not add a README. Use a short name, for example <code>my-apps</code>.</p>
+</li>
+<li><p>In the project folder, run these commands. Replace <code>OWNER</code> and <code>REPO</code>.</p>
+<pre><code class="language-bash">git init -b main
+git add -A
+git commit -m &quot;Add the voice-to-app pipeline&quot;
+git remote add origin https://github.com/OWNER/REPO.git
+git push -u origin main
+</code></pre>
+</li>
+<li><p>Open the repository on GitHub. Select <strong>Settings</strong>, then <strong>Pages</strong>.</p>
+</li>
+<li><p>Under <strong>Build and deployment</strong>, set <strong>Source</strong> to <strong>GitHub Actions</strong>.</p>
+</li>
+<li><p>Select <strong>Settings</strong>, <strong>Actions</strong>, <strong>General</strong>.</p>
+</li>
+<li><p>Under <strong>Workflow permissions</strong>, select <strong>Read and write permissions</strong>. Select <strong>Save</strong>.</p>
+</li>
+<li><p>Select <strong>Settings</strong>, <strong>General</strong>. Under <strong>Pull Requests</strong>, make sure <strong>Allow squash merging</strong> is on.</p>
+</li>
+<li><p>Select <strong>Issues</strong>, <strong>Labels</strong>, <strong>New label</strong>. Create the label <code>voice-to-app</code>.</p>
+</li>
+<li><p>Make sure that the Copilot cloud agent is on for the repository. Select <strong>Settings</strong>, <strong>Copilot</strong>, <strong>Cloud agent</strong>.
+In an organization, an owner can have to allow the agent first.</p>
+</li>
+<li><p>Make sure that <code>main</code> has no branch protection or ruleset that requires reviews or blocks pushes from <code>github-actions</code>.
+The pipeline merges and rolls back without a human review.</p>
+</li>
+</ol>
+<h2>Check the result</h2>
+<ol>
+<li>Select the <strong>Actions</strong> tab. The <strong>Deploy</strong> workflow is green. This takes about 2 minutes.</li>
+<li>Open <code>https://OWNER.github.io/REPO/</code>. The Launcher opens.</li>
+<li>Open <code>https://OWNER.github.io/REPO/apps/hello/</code>. The sample app opens.</li>
+<li>Select the <strong>Code</strong> tab, then <strong>Tags</strong>. The tag <code>app/hello/v1</code> exists.</li>
+</ol>
+<p>If a check fails, see <a href="#fix-a-stuck-request">How to fix a stuck request</a>.</p>
+<h2>Next</h2>
+<p><a href="#let-actions-run-on-copilot-pull-requests">How to let Actions run on Copilot pull requests</a></p>
+
+<div class="pager" data-id="set-up-the-repository"></div>
+</article>
+<article class="page" id="let-actions-run-on-copilot-pull-requests" data-kind="how-to" data-title="Let Actions run on Copilot PRs">
+<p class="kind"><span class="dot"></span>How-to guide</p>
+<h1>How to let Actions run on Copilot pull requests</h1>
+<p>Use this guide to remove the manual <strong>Approve and run workflows</strong> tap. Without it, the pipeline stops at every agent pull request.</p>
+<h2>Why this is needed</h2>
+<p>GitHub does not run Actions workflows on a Copilot pull request until a human approves the run.
+The pipeline must check and merge the pull request without you. You therefore turn the approval off.</p>
+<h2>Before you start</h2>
+<ul>
+<li>You are an administrator of the repository.</li>
+<li>You did <a href="#set-up-the-repository">How to set up the repository</a>.</li>
+</ul>
+<h2>Steps</h2>
+<ol>
+<li>Open the repository on GitHub. Select <strong>Settings</strong>.</li>
+<li>Select <strong>Copilot</strong>, then <strong>Cloud agent</strong>.</li>
+<li>Find the section about GitHub Actions workflow runs.</li>
+<li>Turn on the option that lets workflows run without approval.
+GitHub can change the label of this option. It always warns that unreviewed agent code can run workflows.</li>
+<li>Select <strong>Save</strong>, if the page shows a save button.</li>
+</ol>
+<h2>Why this is safe enough</h2>
+<ul>
+<li>The check workflow runs from <code>main</code>. The agent cannot change its own checks.</li>
+<li>The workflow reads the agent files as data. It never runs the agent scripts.</li>
+<li>Only changes inside <code>apps/&lt;name&gt;/</code> merge automatically.</li>
+<li>A Content Security Policy limits what each published app can do.</li>
+</ul>
+<p>Read <a href="#security">Security</a> for the remaining risks.</p>
+<h2>If you do not want this</h2>
+<p>Leave the option off. For each agent pull request, open it in GitHub Mobile and select <strong>Approve and run workflows</strong>.
+The pipeline then continues as normal.</p>
+<h2>Next</h2>
+<p><a href="#create-access-tokens">How to create the access tokens</a></p>
+
+<div class="pager" data-id="let-actions-run-on-copilot-pull-requests"></div>
+</article>
+<article class="page" id="create-access-tokens" data-kind="how-to" data-title="Create the access tokens">
+<p class="kind"><span class="dot"></span>How-to guide</p>
+<h1>How to create the access tokens</h1>
+<p>Use this guide to create the two tokens that the pipeline needs.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Where it lives</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Launcher token</td>
+<td>On your phone, in the Launcher settings</td>
+<td>Creates requests for the agent, lists versions, starts a rollback</td>
+</tr>
+<tr>
+<td><code>AGENT_PAT</code></td>
+<td>In the repository secrets</td>
+<td>Lets the pipeline comment <code>@copilot</code> to ask the agent to fix a failed check</td>
+</tr>
+</tbody></table></div>
+<p>Create two separate tokens. A leak of one token then does not give the other permissions.</p>
+<blockquote>
+<p>GitHub apps cannot assign the Copilot agent. You must use a personal access token of a user.</p>
+</blockquote>
+<h2>Create the Launcher token</h2>
+<ol>
+<li><p>On GitHub, select your profile picture, then <strong>Settings</strong>.</p>
+</li>
+<li><p>Select <strong>Developer settings</strong>, <strong>Personal access tokens</strong>, <strong>Fine-grained tokens</strong>.</p>
+</li>
+<li><p>Select <strong>Generate new token</strong>.</p>
+</li>
+<li><p>Enter the name <code>voice-to-app launcher</code>.</p>
+</li>
+<li><p>Set an expiration. Use 90 days.</p>
+</li>
+<li><p>Under <strong>Repository access</strong>, select <strong>Only select repositories</strong>. Select your apps repository.</p>
+</li>
+<li><p>Under <strong>Repository permissions</strong>, set these permissions:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Access</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Metadata</td>
+<td>Read-only</td>
+</tr>
+<tr>
+<td>Actions</td>
+<td>Read and write</td>
+</tr>
+<tr>
+<td>Contents</td>
+<td>Read and write</td>
+</tr>
+<tr>
+<td>Issues</td>
+<td>Read and write</td>
+</tr>
+<tr>
+<td>Pull requests</td>
+<td>Read and write</td>
+</tr>
+</tbody></table></div>
+</li>
+<li><p>Select <strong>Generate token</strong>. Copy the token. GitHub shows it only one time.</p>
+</li>
+<li><p>Go to <a href="#install-the-launcher-on-your-phone">How to install the Launcher on your phone</a> and enter the token there.</p>
+</li>
+</ol>
+<h2>Create the AGENT_PAT secret</h2>
+<ol>
+<li><p>Repeat steps 1 to 6 above. Use the name <code>voice-to-app ci</code>.</p>
+</li>
+<li><p>Under <strong>Repository permissions</strong>, set these permissions:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Access</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Metadata</td>
+<td>Read-only</td>
+</tr>
+<tr>
+<td>Issues</td>
+<td>Read and write</td>
+</tr>
+<tr>
+<td>Pull requests</td>
+<td>Read and write</td>
+</tr>
+</tbody></table></div>
+</li>
+<li><p>Select <strong>Generate token</strong>. Copy the token.</p>
+</li>
+<li><p>Open the repository. Select <strong>Settings</strong>, <strong>Secrets and variables</strong>, <strong>Actions</strong>.</p>
+</li>
+<li><p>Select <strong>New repository secret</strong>.</p>
+</li>
+<li><p>Enter the name <code>AGENT_PAT</code>. Paste the token. Select <strong>Add secret</strong>.</p>
+</li>
+</ol>
+<h2>Replace an expired token</h2>
+<ol>
+<li>Create a new token with the same permissions.</li>
+<li>For the Launcher: open <strong>Settings</strong> in the Launcher and paste the new token.</li>
+<li>For <code>AGENT_PAT</code>: open the secret in the repository and select <strong>Update</strong>.</li>
+<li>Delete the old token on GitHub.</li>
+</ol>
+<h2>Related</h2>
+<ul>
+<li><a href="#configuration">Configuration reference</a></li>
+<li><a href="#security">Security</a></li>
+</ul>
+
+<div class="pager" data-id="create-access-tokens"></div>
+</article>
+<article class="page" id="install-the-launcher-on-your-phone" data-kind="how-to" data-title="Install the Launcher">
+<p class="kind"><span class="dot"></span>How-to guide</p>
+<h1>How to install the Launcher on your phone</h1>
+<p>Use this guide to put the Launcher on your Android home screen and connect it to your repository.</p>
+<h2>Before you start</h2>
+<ul>
+<li>You did <a href="#set-up-the-repository">How to set up the repository</a>.</li>
+<li>You have the Launcher token from <a href="#create-access-tokens">How to create the access tokens</a>.</li>
+<li>You use Chrome on Android.</li>
+</ul>
+<h2>Steps</h2>
+<ol>
+<li>On your phone, open <code>https://OWNER.github.io/REPO/</code> in Chrome.</li>
+<li>Open the Chrome menu (three dots). Select <strong>Install app</strong>. If you do not see it, select <strong>Add to Home screen</strong>.</li>
+<li>Open the new <strong>Voice to App</strong> icon on your home screen.</li>
+<li>Select <strong>Settings</strong>.</li>
+<li>Check the <strong>GitHub owner</strong> and <strong>Repository</strong>. The Launcher fills them from the address.</li>
+<li>Paste the Launcher token in <strong>Access token</strong>.</li>
+<li>Leave <strong>Default branch</strong> as <code>main</code>. Leave <strong>Apps address</strong> empty.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+<h2>Turn on voice input</h2>
+<p>You have two ways to dictate. You can use one or both.</p>
+<ul>
+<li><strong>Keyboard microphone.</strong> Tap in the text field. Tap the microphone key on the Gboard keyboard. This works in every Android browser.</li>
+<li><strong>Speak button.</strong> Tap <strong>Speak</strong> in the Launcher. Allow the microphone when Chrome asks. The button is hidden if the browser has no speech recognition.</li>
+</ul>
+<h2>Check the result</h2>
+<ol>
+<li>The <strong>Your apps</strong> list shows the <strong>Hello</strong> app.</li>
+<li>Select <strong>Open</strong> on <strong>Hello</strong>. The sample app opens.</li>
+<li>The <strong>Agent work</strong> list shows no error.</li>
+</ol>
+<p>If the list says that the token is not valid, repeat step 6.</p>
+<h2>Where the token is stored</h2>
+<p>The Launcher stores the token in the local storage of Chrome on this phone. It never sends the token to any server except <code>api.github.com</code>.
+If you lose the phone, delete the token on GitHub. See <a href="#security">Security</a>.</p>
+<h2>Next</h2>
+<p><a href="#create-an-app-by-voice">How to create an app by voice</a></p>
+
+<div class="pager" data-id="install-the-launcher-on-your-phone"></div>
+</article>
+<article class="page" id="get-notifications-on-your-phone" data-kind="how-to" data-title="Get notifications">
+<p class="kind"><span class="dot"></span>How-to guide</p>
+<h1>How to get notifications on your phone</h1>
+<p>Use this guide to get a phone alert when the agent finishes, when a check fails, and when an app is live.</p>
+<p>The pipeline posts a comment on the pull request at each of these events. GitHub Mobile turns each comment into a push notification.</p>
+<h2>Steps</h2>
+<ol>
+<li>Install <strong>GitHub Mobile</strong> from Google Play. Sign in with the account that owns the repository.</li>
+<li>In GitHub Mobile, select your profile picture, then <strong>Settings</strong>, then <strong>Notifications</strong>.</li>
+<li>Turn on <strong>Push notifications</strong>.</li>
+<li>Open the apps repository in GitHub Mobile. Select the <strong>Watch</strong> button.</li>
+<li>Select <strong>Custom</strong>. Select <strong>Issues</strong> and <strong>Pull requests</strong>. Select <strong>Apply</strong>.</li>
+<li>On the web, open <strong>Settings</strong>, <strong>Notifications</strong>. Under <strong>Actions</strong>, select <strong>Send notifications for failed workflows only</strong>.</li>
+<li>In Android settings, make sure that GitHub Mobile can send notifications.</li>
+</ol>
+<h2>What you get</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Notification</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The agent finishes and asks for review</td>
+<td>&quot;Copilot requested your review&quot;</td>
+</tr>
+<tr>
+<td>A check fails and the agent retries</td>
+<td>A comment that starts with <code>@copilot</code></td>
+</tr>
+<tr>
+<td>The agent cannot fix the problem</td>
+<td>A comment: &quot;The check still fails after 2 retries&quot;</td>
+</tr>
+<tr>
+<td>The app is merged and goes live</td>
+<td>A comment with the address of the app</td>
+</tr>
+<tr>
+<td>A deploy fails</td>
+<td>A failed workflow alert</td>
+</tr>
+</tbody></table></div>
+<h2>Check the result</h2>
+<ol>
+<li>Send a small request. See <a href="#create-an-app-by-voice">How to create an app by voice</a>.</li>
+<li>Wait. You receive a notification when the pull request is ready.</li>
+</ol>
+<h2>Related</h2>
+<p><a href="#fix-a-stuck-request">How to fix a stuck request</a></p>
+
+<div class="pager" data-id="get-notifications-on-your-phone"></div>
+</article>
+<article class="page" id="verify-the-pipeline" data-kind="how-to" data-title="Verify the pipeline">
+<p class="kind"><span class="dot"></span>How-to guide</p>
+<h1>How to verify the whole pipeline</h1>
+<p>Use this guide one time after the setup. It proves the three things that the code cannot prove by itself:</p>
+<ol>
+<li>The Launcher can assign the Copilot agent by API.</li>
+<li>Actions runs on the agent pull request without approval.</li>
+<li>The agent pull request leaves the draft state when the work is done.</li>
+</ol>
+<h2>Before you start</h2>
+<ul>
+<li>You did all the setup guides. See the <a href="#home">documentation index</a>.</li>
+<li>The Launcher is installed and has a valid token.</li>
+</ul>
+<h2>Steps</h2>
+<ol>
+<li>In the Launcher, leave <strong>New app</strong> selected. Send this request: &quot;A counter with a plus button and a minus button.&quot;</li>
+<li>Open the issue from the <strong>Agent work</strong> list. Wait 1 minute.</li>
+<li><strong>Check 1.</strong> The issue has the assignee <strong>Copilot</strong>, and the agent added a reaction or a comment.</li>
+<li>Wait up to 15 minutes. A pull request appears. Its branch name starts with <code>copilot/</code>.</li>
+<li>Wait until the agent finishes.</li>
+<li><strong>Check 2.</strong> The pull request is no longer a draft. It has no <code>[WIP]</code> in the title.</li>
+<li>Open the <strong>Actions</strong> tab. A <strong>Validate agent PR</strong> run starts for the pull request.
+The run starts without the <strong>Approve and run workflows</strong> button.</li>
+<li><strong>Check 3.</strong> The <strong>validate</strong> job and the <strong>automerge</strong> job are green.</li>
+<li>The pull request is merged. A comment shows the address of the new app.</li>
+<li>Wait for the <strong>Deploy</strong> run to finish. Open the address from the comment.</li>
+<li>The counter app opens and works.</li>
+</ol>
+<h2>If a check fails</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Failed check</th>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>The issue has no assignee. The Launcher says the agent was not assigned.</td>
+<td>See &quot;The agent is not assigned&quot; in <a href="#fix-a-stuck-request">How to fix a stuck request</a>.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The pull request stays a draft after the agent finished.</td>
+<td>Mark it <strong>Ready for review</strong> by hand. Then report this as a pipeline limit. The auto-merge needs a non-draft pull request.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>No <strong>Validate agent PR</strong> run, or the run waits for approval.</td>
+<td>Do <a href="#let-actions-run-on-copilot-pull-requests">How to let Actions run on Copilot pull requests</a>.</td>
+</tr>
+</tbody></table></div>
+<h2>Try the safety nets</h2>
+<p>Do these after the happy path works.</p>
+<ol>
+<li><p><strong>Retry.</strong> Make a controlled failure. Run these commands in your checkout:</p>
+<pre><code class="language-bash">git switch -c copilot/test-failure
+git rm apps/hello/sw.js
+git commit -m &quot;Break the sample app on purpose&quot;
+git push -u origin copilot/test-failure
+</code></pre>
+<p>Open a pull request from this branch. The <strong>Validate agent PR</strong> run fails and posts a comment with the error &quot;sw.js: missing&quot;.
+A manual branch does not make Copilot react. The test proves the failure path and the comment. Close the pull request and delete the branch.</p>
+</li>
+<li><p><strong>Rollback.</strong> Improve the counter app. Then roll it back. See <a href="#roll-back-an-app">How to roll back an app</a>.</p>
+</li>
+</ol>
+
+<div class="pager" data-id="verify-the-pipeline"></div>
+</article>
+<article class="page" id="create-an-app-by-voice" data-kind="how-to" data-title="Create an app by voice">
+<p class="kind"><span class="dot"></span>How-to guide</p>
+<h1>How to create an app by voice</h1>
+<p>Use this guide to turn a spoken request into an app on your home screen.</p>
+<h2>Before you start</h2>
+<ul>
+<li>You did the setup. See the <a href="#home">documentation index</a> for the order.</li>
+<li>The Launcher shows no error in <strong>Settings</strong> or <strong>Agent work</strong>.</li>
+</ul>
+<h2>Steps</h2>
+<ol>
+<li>Open the <strong>Voice to App</strong> icon on your phone.</li>
+<li>Leave the list at <strong>New app</strong>.</li>
+<li>Tap in the text field. Tap the keyboard microphone, or tap <strong>Speak</strong>.</li>
+<li>Say what you need. Example: &quot;A calculator with plus, minus, times and divide.&quot;</li>
+<li>Read the text. Correct any wrong word.</li>
+<li>Tap <strong>Send to the agent</strong>.
+The Launcher shows &quot;Sent as issue #N&quot;.</li>
+<li>Wait. The agent needs 5 to 15 minutes. Watch the <strong>Agent work</strong> list. Tap <strong>Refresh</strong> to update it.</li>
+<li>You get a notification when the app is live. The notification has the address of the app.</li>
+<li>Open the <strong>Your apps</strong> list. Tap <strong>Open</strong> on the new app.</li>
+</ol>
+<h2>Install the new app on the home screen</h2>
+<ol>
+<li>Open the app in Chrome.</li>
+<li>Open the Chrome menu. Select <strong>Install app</strong>, or <strong>Add to Home screen</strong>.</li>
+</ol>
+<h2>What the status words mean</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>queued</td>
+<td>The issue exists. The agent did not start yet.</td>
+</tr>
+<tr>
+<td>working</td>
+<td>The agent writes the app.</td>
+</tr>
+<tr>
+<td>checking</td>
+<td>The agent finished. The pipeline checks the app.</td>
+</tr>
+<tr>
+<td>merged</td>
+<td>The check passed. The app is on its way to the site.</td>
+</tr>
+<tr>
+<td>closed</td>
+<td>Someone closed the pull request without a merge.</td>
+</tr>
+</tbody></table></div>
+<h2>Tips for a good request</h2>
+<ul>
+<li>Ask for one thing. The agent builds the smallest working version.</li>
+<li>Name the main function first. Add details after it.</li>
+<li>Ask for more features later. See <a href="#improve-an-app">How to improve an app</a>.</li>
+</ul>
+<h2>If nothing happens</h2>
+<p>See <a href="#fix-a-stuck-request">How to fix a stuck request</a>.</p>
+
+<div class="pager" data-id="create-an-app-by-voice"></div>
+</article>
+<article class="page" id="improve-an-app" data-kind="how-to" data-title="Improve an app">
+<p class="kind"><span class="dot"></span>How-to guide</p>
+<h1>How to improve an app</h1>
+<p>Use this guide to change an app that already exists. The agent changes only that app.</p>
+<h2>Before you start</h2>
+<ul>
+<li>The app is in the <strong>Your apps</strong> list in the Launcher.</li>
+</ul>
+<h2>Steps</h2>
+<ol>
+<li>Open the Launcher.</li>
+<li>In the list at the top, select <strong>Improve: <app name></strong>.</li>
+<li>Tap in the text field. Say or type the change. Example: &quot;Add a dark theme.&quot;</li>
+<li>Tap <strong>Send to the agent</strong>.</li>
+<li>Wait for the notification. The pipeline merges the change and deploys it.</li>
+<li>Open the app again. Chrome shows the new version after one online visit. Close and open the app if it still shows the old version.</li>
+</ol>
+<h2>Tips</h2>
+<ul>
+<li>Ask for one change in each request.</li>
+<li>If the result is worse than before, roll back. See <a href="#roll-back-an-app">How to roll back an app</a>.</li>
+</ul>
+<h2>Related</h2>
+<p><a href="#create-an-app-by-voice">How to create an app by voice</a></p>
+
+<div class="pager" data-id="improve-an-app"></div>
+</article>
+<article class="page" id="roll-back-an-app" data-kind="how-to" data-title="Roll back an app">
+<p class="kind"><span class="dot"></span>How-to guide</p>
+<h1>How to roll back an app</h1>
+<p>Use this guide to return an app to an earlier version.</p>
+<p>Each deploy that changes an app creates a tag, for example <code>app/todo/v3</code>. A rollback restores the files of an older tag and deploys them.
+A rollback does not delete history. It creates a new version with the old content.</p>
+<h2>Roll back from the Launcher</h2>
+<ol>
+<li>Open the Launcher.</li>
+<li>In <strong>Your apps</strong>, tap <strong>Versions</strong> on the app.</li>
+<li>Tap <strong>Roll back</strong> next to the version that you want.</li>
+<li>Confirm the question.</li>
+<li>Wait about 2 minutes. Open the app again.</li>
+</ol>
+<h2>Roll back from GitHub</h2>
+<p>Use this way when the Launcher does not work.</p>
+<ol>
+<li>Open the repository on GitHub. Select <strong>Actions</strong>.</li>
+<li>Select <strong>Rollback app</strong> in the left list.</li>
+<li>Select <strong>Run workflow</strong>.</li>
+<li>In <strong>app</strong>, enter the folder name, for example <code>todo</code>.</li>
+<li>In <strong>tag</strong>, enter the tag, for example <code>app/todo/v2</code>.</li>
+<li>Select <strong>Run workflow</strong>.</li>
+</ol>
+<h2>Check the result</h2>
+<ol>
+<li>The <strong>Actions</strong> tab shows a green <strong>Rollback app</strong> run, then a green <strong>Deploy</strong> run.</li>
+<li>The app shows the older version.</li>
+<li>The <strong>Tags</strong> page has a new tag. Example: <code>app/todo/v4</code>.</li>
+</ol>
+<h2>If it fails</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The tag does not belong to the app</td>
+<td>The app name and the tag do not match</td>
+<td>Enter the same app name in both fields</td>
+</tr>
+<tr>
+<td>The tag has no apps/NAME folder</td>
+<td>The app did not exist at that version</td>
+<td>Choose a different version</td>
+</tr>
+<tr>
+<td>Push rejected</td>
+<td><code>main</code> has branch protection</td>
+<td>Allow <code>github-actions</code> to push, or remove the rule</td>
+</tr>
+</tbody></table></div>
+
+<div class="pager" data-id="roll-back-an-app"></div>
+</article>
+<article class="page" id="fix-a-stuck-request" data-kind="how-to" data-title="Fix a stuck request">
+<p class="kind"><span class="dot"></span>How-to guide</p>
+<h1>How to fix a stuck request</h1>
+<p>Use this guide when a request does not become an app. Find your symptom, then do the steps.</p>
+<h2>The Launcher says the token is not valid</h2>
+<ol>
+<li>Create a new token. See <a href="#create-access-tokens">How to create the access tokens</a>.</li>
+<li>Open <strong>Settings</strong> in the Launcher. Paste the token. Select <strong>Save</strong>.</li>
+</ol>
+<h2>The Launcher says the token is missing a permission</h2>
+<ol>
+<li>Open the token on GitHub. Select <strong>Settings</strong>, <strong>Developer settings</strong>, <strong>Fine-grained tokens</strong>.</li>
+<li>Compare the permissions with the table in <a href="#create-access-tokens">How to create the access tokens</a>.</li>
+<li>Add the missing permission. Check that <strong>Only select repositories</strong> includes your apps repository.</li>
+</ol>
+<h2>The agent is not assigned</h2>
+<p>The Launcher shows &quot;the agent was not assigned&quot;.</p>
+<ol>
+<li>Open <strong>Settings</strong>, <strong>Copilot</strong>, <strong>Cloud agent</strong> in the repository. Make sure that the agent is on.</li>
+<li>Check that your Copilot plan includes the cloud agent.</li>
+<li>Check that the Launcher token is a personal access token. A GitHub App token cannot assign the agent.</li>
+<li>Assign the agent by hand. Open the issue. In <strong>Assignees</strong>, select <strong>Copilot</strong>.</li>
+</ol>
+<h2>The issue exists, but no pull request appears</h2>
+<ol>
+<li>Open the issue. Look for a comment from Copilot with a link to its session.</li>
+<li>Open the session link. The log shows the error.</li>
+<li>If the task failed, add a comment on the issue: <code>@copilot try again</code>.</li>
+</ol>
+<h2>The pull request stays a draft</h2>
+<p>The pipeline merges only non-draft pull requests.</p>
+<ol>
+<li>Open the pull request. Check that the agent finished its work.</li>
+<li>Select <strong>Ready for review</strong>.</li>
+</ol>
+<h2>No &quot;Validate agent PR&quot; run starts</h2>
+<ol>
+<li>Open the pull request. Look for the <strong>Approve and run workflows</strong> button.</li>
+<li>If the button exists, select it. For a permanent fix, see <a href="#let-actions-run-on-copilot-pull-requests">How to let Actions run on Copilot pull requests</a>.</li>
+<li>Check that the branch name starts with <code>copilot/</code>. The pipeline ignores other branches.</li>
+</ol>
+<h2>The check fails again and again</h2>
+<ol>
+<li><p>Open the pull request. Read the last comment that starts with <code>@copilot</code>. It contains the errors.</p>
+</li>
+<li><p>After the retry limit, fix the problem by hand or close the pull request.</p>
+</li>
+<li><p>To see the same errors on your computer, run these commands in a checkout of the pull request branch:</p>
+<pre><code class="language-bash">npm ci
+npm run validate
+npm run build
+npx playwright install chromium
+npm run smoke
+</code></pre>
+</li>
+</ol>
+<h2>The pull request has passed, but it is not merged</h2>
+<ol>
+<li>Open the <strong>Validate agent PR</strong> run. Open the <strong>automerge</strong> job.</li>
+<li>If the scope step says &quot;outside apps/&quot;, the pull request changes other files. Review it and merge it by hand.</li>
+<li>If the variable <code>AUTOMERGE</code> is <code>off</code>, merge by hand. See <a href="#turn-off-automatic-merge">How to turn automatic merge off</a>.</li>
+<li>If the merge step fails, check that squash merging is on and that <code>main</code> has no required review.</li>
+</ol>
+<h2>The app is merged, but the site shows the old version</h2>
+<ol>
+<li>Open the <strong>Actions</strong> tab. Check that <strong>Deploy</strong> ran and is green.</li>
+<li>If <strong>Deploy</strong> did not run, select <strong>Deploy</strong>, <strong>Run workflow</strong>.</li>
+<li>Close the app on your phone. Open it again with a network connection.</li>
+</ol>
+<h2>The Launcher shows no apps</h2>
+<ol>
+<li>Open <code>https://OWNER.github.io/REPO/apps.json</code> in Chrome. The file lists the apps.</li>
+<li>If the file is missing, <strong>Deploy</strong> did not finish. See the previous section.</li>
+<li>If you host the Launcher on a different address, enter the address of the apps site in <strong>Settings</strong>, <strong>Apps address</strong>.</li>
+</ol>
+
+<div class="pager" data-id="fix-a-stuck-request"></div>
+</article>
+<article class="page" id="turn-off-automatic-merge" data-kind="how-to" data-title="Turn off auto-merge, limit retries">
+<p class="kind"><span class="dot"></span>How-to guide</p>
+<h1>How to turn automatic merge off or limit retries</h1>
+<p>Use this guide when you want to review each agent pull request yourself, or when you want fewer automatic fix attempts.</p>
+<h2>Turn automatic merge off</h2>
+<ol>
+<li>Open the repository on GitHub. Select <strong>Settings</strong>.</li>
+<li>Select <strong>Secrets and variables</strong>, then <strong>Actions</strong>, then the <strong>Variables</strong> tab.</li>
+<li>Select <strong>New repository variable</strong>.</li>
+<li>Enter the name <code>AUTOMERGE</code> and the value <code>off</code>. Select <strong>Add variable</strong>.</li>
+</ol>
+<p>The checks still run. The pipeline no longer merges. Open the pull request in GitHub Mobile, read it, and select <strong>Merge</strong>.
+Your merge starts the <strong>Deploy</strong> workflow.</p>
+<h2>Turn automatic merge on again</h2>
+<p>Delete the variable <code>AUTOMERGE</code>, or change its value to <code>on</code>.</p>
+<h2>Change the number of fix attempts</h2>
+<ol>
+<li>Open the <strong>Variables</strong> tab as above.</li>
+<li>Create the variable <code>MAX_RETRIES</code>. Enter a number, for example <code>1</code>. The default is <code>2</code>.</li>
+</ol>
+<p>After the last attempt, the pipeline posts a comment and stops. A human must review the pull request.</p>
+<h2>Check the result</h2>
+<ol>
+<li>Send a request. See <a href="#create-an-app-by-voice">How to create an app by voice</a>.</li>
+<li>With <code>AUTOMERGE=off</code>, the pull request stays open after the checks pass.</li>
+</ol>
+
+<div class="pager" data-id="turn-off-automatic-merge"></div>
+</article>
+<article class="page" id="configuration" data-kind="reference" data-title="Configuration">
+<p class="kind"><span class="dot"></span>Reference</p>
+<h1>Configuration reference</h1>
+<h2>Launcher settings</h2>
+<p>The Launcher stores these settings in the local storage of the browser, under the key <code>v2a.settings</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GitHub owner</td>
+<td>From the address <code>https://OWNER.github.io/REPO/</code></td>
+<td>Account or organization that owns the repository</td>
+</tr>
+<tr>
+<td>Repository</td>
+<td>From the address</td>
+<td>Repository name</td>
+</tr>
+<tr>
+<td>Access token</td>
+<td>Empty</td>
+<td>The Launcher token. See the token table below.</td>
+</tr>
+<tr>
+<td>Default branch</td>
+<td><code>main</code></td>
+<td>Branch for the agent pull requests and for the rollback workflow</td>
+</tr>
+<tr>
+<td>Apps address</td>
+<td>Empty (this site)</td>
+<td>Base address of the site that has <code>apps.json</code>. Use it when the Launcher runs on a different address.</td>
+</tr>
+</tbody></table></div>
+<h2>Tokens</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Type</th>
+<th>Repository access</th>
+<th>Permissions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Launcher token</td>
+<td>Fine-grained personal access token</td>
+<td>Only your apps repository</td>
+<td>Metadata read. Actions, Contents, Issues, Pull requests: read and write.</td>
+</tr>
+<tr>
+<td><code>AGENT_PAT</code></td>
+<td>Fine-grained personal access token</td>
+<td>Only your apps repository</td>
+<td>Metadata read. Issues, Pull requests: read and write.</td>
+</tr>
+</tbody></table></div>
+<h2>Repository secrets</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Used by</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AGENT_PAT</code></td>
+<td>Validate agent PR, job <code>retry</code></td>
+<td>Token that posts the <code>@copilot</code> comment. Without it, the comment does not make Copilot react.</td>
+</tr>
+</tbody></table></div>
+<h2>Repository variables</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AUTOMERGE</code></td>
+<td>not set</td>
+<td>Set to <code>off</code> to stop automatic merge.</td>
+</tr>
+<tr>
+<td><code>MAX_RETRIES</code></td>
+<td><code>2</code></td>
+<td>Number of automatic fix requests for one pull request.</td>
+</tr>
+</tbody></table></div>
+<h2>Repository settings</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pages, Source</td>
+<td>GitHub Actions</td>
+</tr>
+<tr>
+<td>Actions, Workflow permissions</td>
+<td>Read and write permissions</td>
+</tr>
+<tr>
+<td>General, Pull requests</td>
+<td>Allow squash merging: on</td>
+</tr>
+<tr>
+<td>Copilot, Cloud agent</td>
+<td>On. Workflow runs without approval: on (optional, see the how-to guide).</td>
+</tr>
+<tr>
+<td>Branch protection on <code>main</code></td>
+<td>None that requires reviews or blocks <code>github-actions</code></td>
+</tr>
+<tr>
+<td>Label</td>
+<td><code>voice-to-app</code></td>
+</tr>
+</tbody></table></div>
+<h2>Addresses</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Address</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Launcher</td>
+<td><code>https://OWNER.github.io/REPO/</code></td>
+</tr>
+<tr>
+<td>An app</td>
+<td><code>https://OWNER.github.io/REPO/apps/NAME/</code></td>
+</tr>
+<tr>
+<td>App index</td>
+<td><code>https://OWNER.github.io/REPO/apps.json</code></td>
+</tr>
+</tbody></table></div>
+<h2>Names</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Format</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App folder</td>
+<td><code>a-z</code>, <code>0-9</code>, <code>-</code>. 2 to 39 characters. Starts with a letter or digit.</td>
+<td><code>todo-list</code></td>
+</tr>
+<tr>
+<td>Agent branch</td>
+<td>Starts with <code>copilot/</code></td>
+<td><code>copilot/add-counter-1a2b</code></td>
+</tr>
+<tr>
+<td>Version tag</td>
+<td><code>app/NAME/vN</code></td>
+<td><code>app/todo-list/v3</code></td>
+</tr>
+</tbody></table></div>
+<h2>Issue format</h2>
+<p>The Launcher creates one issue for each request. It carries the label <code>voice-to-app</code>, the assignee <code>copilot-swe-agent[bot]</code>, and a hidden marker at the end of the body:</p>
+<pre><code class="language-html">&lt;!-- voice-to-app: {&quot;kind&quot;:&quot;improve&quot;,&quot;slug&quot;:&quot;todo-list&quot;} --&gt;
+</code></pre>
+<p><code>kind</code> is <code>new</code> or <code>improve</code>. <code>slug</code> is <code>null</code> for a new app.</p>
+<h2>Related</h2>
+<p><a href="#app-contract">App contract</a>, <a href="#workflows">Workflows</a></p>
+
+<div class="pager" data-id="configuration"></div>
+</article>
+<article class="page" id="app-contract" data-kind="reference" data-title="App contract">
+<p class="kind"><span class="dot"></span>Reference</p>
+<h1>App contract</h1>
+<p>Every folder in <code>apps/</code> must follow this contract. The script <code>npm run validate</code> checks the rules that a program can check.
+The agent reads the same rules in <code>.github/copilot-instructions.md</code>.</p>
+<h2>Files</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>index.html</code></td>
+<td>Yes</td>
+<td>Links the manifest. Has a viewport meta tag. Registers <code>sw.js</code>.</td>
+</tr>
+<tr>
+<td><code>manifest.webmanifest</code></td>
+<td>Yes</td>
+<td>See the manifest table.</td>
+</tr>
+<tr>
+<td><code>sw.js</code></td>
+<td>Yes</td>
+<td>Start from <code>template/app/sw.js</code>.</td>
+</tr>
+<tr>
+<td><code>icon-192.png</code>, <code>icon-512.png</code></td>
+<td>No</td>
+<td>The build creates them when the manifest has no icons.</td>
+</tr>
+<tr>
+<td>Other files</td>
+<td>No</td>
+<td>Only the allowed types, 500 KB in total.</td>
+</tr>
+</tbody></table></div>
+<h2>Manifest</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code></td>
+<td>Non-empty text</td>
+</tr>
+<tr>
+<td><code>start_url</code></td>
+<td><code>&quot;./&quot;</code></td>
+</tr>
+<tr>
+<td><code>scope</code></td>
+<td><code>&quot;./&quot;</code></td>
+</tr>
+<tr>
+<td><code>display</code></td>
+<td><code>standalone</code>, <code>fullscreen</code> or <code>minimal-ui</code></td>
+</tr>
+<tr>
+<td><code>icons</code></td>
+<td>Leave out. The build adds generated icons.</td>
+</tr>
+</tbody></table></div>
+<h2>Limits</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Folder name</td>
+<td>2 to 39 characters of <code>a-z</code>, <code>0-9</code>, <code>-</code></td>
+</tr>
+<tr>
+<td>Size of the folder</td>
+<td>500 KB</td>
+</tr>
+<tr>
+<td>Allowed file types</td>
+<td><code>html css js json webmanifest svg png jpg jpeg webp gif ico txt woff2 mp3 ogg wav</code></td>
+</tr>
+<tr>
+<td>Symbolic links</td>
+<td>Not allowed</td>
+</tr>
+<tr>
+<td>External resources</td>
+<td>Not allowed in <code>src</code>, in <code>&lt;link href&gt;</code>, in <code>@import</code> or in <code>url()</code></td>
+</tr>
+<tr>
+<td>Reserved text</td>
+<td>The prefix <code>v2a.</code> is reserved for the Launcher</td>
+</tr>
+<tr>
+<td>Scripts</td>
+<td>Classic scripts. They must parse without a syntax error.</td>
+</tr>
+</tbody></table></div>
+<h2>Content Security Policy</h2>
+<p>The build adds this policy to the <code>&lt;head&gt;</code> of each app. The source files stay unchanged.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Directive</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>default-src</code></td>
+<td><code>&#39;self&#39;</code></td>
+</tr>
+<tr>
+<td><code>script-src</code></td>
+<td><code>&#39;self&#39; &#39;unsafe-inline&#39;</code></td>
+</tr>
+<tr>
+<td><code>style-src</code></td>
+<td><code>&#39;self&#39; &#39;unsafe-inline&#39;</code></td>
+</tr>
+<tr>
+<td><code>img-src</code>, <code>media-src</code></td>
+<td><code>&#39;self&#39; data: blob:</code></td>
+</tr>
+<tr>
+<td><code>font-src</code></td>
+<td><code>&#39;self&#39; data:</code></td>
+</tr>
+<tr>
+<td><code>connect-src</code></td>
+<td><code>&#39;self&#39;</code></td>
+</tr>
+<tr>
+<td><code>form-action</code>, <code>base-uri</code></td>
+<td><code>&#39;self&#39;</code></td>
+</tr>
+<tr>
+<td><code>object-src</code></td>
+<td><code>&#39;none&#39;</code></td>
+</tr>
+</tbody></table></div>
+<p>An app therefore cannot call another server. Use <code>localStorage</code> or <code>IndexedDB</code> for data.</p>
+<h2>Validation messages</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>folder name &quot;X&quot; must match ...</code></td>
+<td>Rename the folder.</td>
+</tr>
+<tr>
+<td><code>FILE: missing</code></td>
+<td>Add the file. Copy it from <code>template/app/</code>.</td>
+</tr>
+<tr>
+<td><code>index.html: missing &lt;link rel=&quot;manifest&quot;&gt;</code></td>
+<td>Add the link in <code>&lt;head&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>index.html: missing viewport meta tag</code></td>
+<td>Add <code>&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>index.html: does not register sw.js</code></td>
+<td>Call <code>navigator.serviceWorker.register(&#39;sw.js&#39;)</code>.</td>
+</tr>
+<tr>
+<td><code>index.html: loads an external resource</code></td>
+<td>Copy the resource into the app folder.</td>
+</tr>
+<tr>
+<td><code>FILE: JavaScript syntax error: ...</code></td>
+<td>Fix the script.</td>
+</tr>
+<tr>
+<td><code>manifest.webmanifest: &quot;start_url&quot; must be &quot;./&quot;</code></td>
+<td>Set <code>&quot;start_url&quot;: &quot;./&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>FILE: file type is not allowed</code></td>
+<td>Remove the file or use an allowed type.</td>
+</tr>
+<tr>
+<td><code>FILE: symbolic links are not allowed</code></td>
+<td>Replace the link with a copy.</td>
+</tr>
+<tr>
+<td><code>FILE: the prefix &quot;v2a.&quot; is reserved for the Launcher</code></td>
+<td>Use a different storage key.</td>
+</tr>
+<tr>
+<td><code>app is N bytes. The limit is ...</code></td>
+<td>Make the app smaller.</td>
+</tr>
+</tbody></table></div>
+<h2>Smoke test</h2>
+<p><code>npm run smoke</code> opens the Launcher and each built app in headless Chromium. It fails on a page error, a console error, a failed request, an HTTP error, or an empty page.
+A Content Security Policy violation is a console error. An app that calls another server therefore fails the smoke test.</p>
+
+<div class="pager" data-id="app-contract"></div>
+</article>
+<article class="page" id="workflows" data-kind="reference" data-title="Workflows and commands">
+<p class="kind"><span class="dot"></span>Reference</p>
+<h1>Workflows and commands</h1>
+<h2>Workflows</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th>File</th>
+<th>Starts when</th>
+<th>Permissions</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Validate agent PR</td>
+<td><code>validate.yml</code></td>
+<td>A pull request from a <code>copilot/</code> branch is opened, updated, reopened or marked ready</td>
+<td>Per job (see below)</td>
+<td>Validates, builds and smoke tests. Then merges, or asks the agent to fix.</td>
+</tr>
+<tr>
+<td>Deploy</td>
+<td><code>deploy.yml</code></td>
+<td>Push to <code>main</code> that changes <code>apps/</code>, <code>launcher/</code> or <code>scripts/</code>. Or a manual or dispatched run.</td>
+<td><code>contents: read</code>. <code>pages: write</code> and <code>id-token: write</code> for <code>deploy</code>. <code>contents: write</code> for <code>tag</code>.</td>
+<td>Validates, builds, publishes to Pages, creates version tags.</td>
+</tr>
+<tr>
+<td>Rollback app</td>
+<td><code>rollback.yml</code></td>
+<td>Manual run, or the Launcher</td>
+<td><code>contents: write</code>, <code>actions: write</code></td>
+<td>Restores an app from a tag, pushes, starts Deploy.</td>
+</tr>
+<tr>
+<td>CI</td>
+<td><code>ci.yml</code></td>
+<td>Push or pull request that changes the tooling</td>
+<td><code>contents: read</code></td>
+<td>Unit tests, build, smoke test.</td>
+</tr>
+</tbody></table></div>
+<h3>Validate agent PR</h3>
+<p>The trigger is <code>pull_request_target</code>. The workflow file and scripts come from <code>main</code>. The pull request files are in the folder <code>pr/</code> and are only read.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Runs when</th>
+<th>Permissions</th>
+<th>Steps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>validate</code></td>
+<td>The pull request is from this repository, has a <code>copilot/</code> branch, and is not a draft</td>
+<td><code>contents: read</code></td>
+<td>Check out <code>main</code> and the pull request. Install tools. Validate, build, smoke test. Save the report.</td>
+</tr>
+<tr>
+<td><code>automerge</code></td>
+<td><code>validate</code> succeeded, <code>AUTOMERGE</code> is not <code>off</code>, the title does not start with <code>[WIP]</code></td>
+<td><code>contents</code>, <code>pull-requests</code>, <code>actions</code>: write</td>
+<td>List the changed files. If all are in <code>apps/&lt;name&gt;/</code>: squash merge, start Deploy, comment the addresses. Otherwise: comment and stop.</td>
+</tr>
+<tr>
+<td><code>retry</code></td>
+<td><code>validate</code> failed</td>
+<td><code>pull-requests: write</code></td>
+<td>Count earlier retry comments. Below <code>MAX_RETRIES</code>: comment <code>@copilot</code> with the report. Otherwise: comment that the pipeline stopped.</td>
+</tr>
+</tbody></table></div>
+<p>The merge uses <code>--match-head-commit</code>. The pipeline merges only the commit that it checked.</p>
+<h3>Why Deploy is started by a dispatch</h3>
+<p>A push or merge made with <code>GITHUB_TOKEN</code> does not start other workflows. The <code>automerge</code> and <code>rollback</code> jobs therefore start Deploy with <code>gh workflow run</code>.
+A dispatch is the exception that GitHub allows.</p>
+<h2>Commands</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>npm test</code></td>
+<td>Runs the unit tests.</td>
+</tr>
+<tr>
+<td><code>npm run validate</code></td>
+<td>Validates every folder in <code>apps/</code>. Use <code>node scripts/validate.mjs --apps DIR</code> for another folder.</td>
+</tr>
+<tr>
+<td><code>npm run build</code></td>
+<td>Builds the site into <code>_site/</code>.</td>
+</tr>
+<tr>
+<td><code>npm run smoke</code></td>
+<td>Opens the built site in headless Chromium. Needs <code>npx playwright install chromium</code> once.</td>
+</tr>
+<tr>
+<td><code>npm run serve</code></td>
+<td>Serves <code>_site/</code> at <code>http://127.0.0.1:8080/</code> for a manual check.</td>
+</tr>
+<tr>
+<td><code>node scripts/tag-versions.mjs [--push]</code></td>
+<td>Creates a version tag for each changed app.</td>
+</tr>
+<tr>
+<td><code>node scripts/scope.mjs [--slugs] &lt; files.txt</code></td>
+<td>Checks that all listed files are in <code>apps/&lt;name&gt;/</code>. With <code>--slugs</code>, prints the app names.</td>
+</tr>
+</tbody></table></div>
+<h2>Folders</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Content</th>
+<th>Who may change it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>apps/</code></td>
+<td>The generated apps</td>
+<td>The agent</td>
+</tr>
+<tr>
+<td><code>template/app/</code></td>
+<td>The starting point for each new app</td>
+<td>You</td>
+</tr>
+<tr>
+<td><code>launcher/</code></td>
+<td>The Launcher PWA</td>
+<td>You</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>Validation, build, tagging, smoke test</td>
+<td>You</td>
+</tr>
+<tr>
+<td><code>.github/</code></td>
+<td>Agent instructions and workflows</td>
+<td>You</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>This documentation</td>
+<td>You</td>
+</tr>
+</tbody></table></div>
+
+<div class="pager" data-id="workflows"></div>
+</article>
+<article class="page" id="architecture" data-kind="explanation" data-title="Architecture">
+<p class="kind"><span class="dot"></span>Explanation</p>
+<h1>Architecture</h1>
+<h2>The idea</h2>
+<p>You say what you need. A Copilot agent writes a small app. GitHub publishes it. You install it from your home screen.
+You build no server. The pipeline has the parts that already exist, and a thin layer of your own code.</p>
+<h2>Flow</h2>
+<figure class="diagram">
+<svg viewBox="0 0 820 360" role="img" aria-labelledby="flow-title flow-desc">
+<title id="flow-title">Flow of a request through the pipeline</title>
+<desc id="flow-desc">You dictate. The Launcher creates an issue. The Copilot agent opens a pull request in the repository. The validate job checks it. Auto-merge merges it. Deploy publishes it to GitHub Pages. You install the app. Deploy also creates version tags, and rollback restores files from a tag.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g class="edges" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#arrow)">
+<path d="M106,60 H197"/><path d="M271,60 H338"/><path d="M460,60 H527"/><path d="M601,60 H668"/>
+<path d="M730,86 V152"/>
+<path d="M670,180 H627"/><path d="M505,180 H462"/><path d="M340,180 H273"/><path d="M199,180 H132"/>
+<path d="M400,206 V272"/><path d="M460,300 H503"/>
+<path class="dash" d="M700,154 L588,92"/>
+</g>
+<g class="labels">
+<text x="150" y="52">voice</text><text x="304" y="52">text</text><text x="494" y="52">issue</text><text x="635" y="52">PR</text>
+<text x="738" y="124">PR</text><text x="648" y="172">pass</text><text x="484" y="172">merge</text><text x="306" y="172">publish</text><text x="166" y="172">install</text>
+<text x="408" y="244">tag</text><text x="482" y="292">restore</text>
+<text x="628" y="132" class="warn" style="text-anchor:end">fail: @copilot</text>
+</g>
+<g class="nodes">
+<g class="svc"><circle cx="70" cy="60" r="36"/><text x="70" y="64">You</text></g>
+<g class="svc"><circle cx="235" cy="60" r="36"/><text x="235" y="56">Android</text><text x="235" y="71">dictation</text></g>
+<g class="own"><rect x="340" y="34" width="120" height="52" rx="6"/><text x="400" y="64">Launcher PWA</text></g>
+<g class="svc"><circle cx="565" cy="60" r="36"/><text x="565" y="56">Copilot</text><text x="565" y="71">agent</text></g>
+<g class="own"><rect x="670" y="34" width="120" height="52" rx="6"/><text x="730" y="64">Repo</text></g>
+<g class="own"><rect x="670" y="154" width="120" height="52" rx="6"/><text x="730" y="184">Validate</text></g>
+<g class="own"><rect x="505" y="154" width="120" height="52" rx="6"/><text x="565" y="184">Auto-merge</text></g>
+<g class="own"><rect x="340" y="154" width="120" height="52" rx="6"/><text x="400" y="184">Deploy</text></g>
+<g class="svc"><circle cx="235" cy="180" r="36"/><text x="235" y="176">GitHub</text><text x="235" y="191">Pages</text></g>
+<g class="own"><rect x="10" y="154" width="120" height="52" rx="6"/><text x="70" y="184">Installed app</text></g>
+<g class="own"><rect x="340" y="274" width="120" height="52" rx="6"/><text x="400" y="304">Version tags</text></g>
+<g class="own"><rect x="505" y="274" width="120" height="52" rx="6"/><text x="565" y="304">Rollback</text></g>
+</g>
+</svg>
+<figcaption>Circles are services that exist. Rectangles are parts that you own. The guardrails file steers the agent. Rollback restores the files of a tag, pushes to the repo, and starts Deploy. GitHub Mobile sends the alerts.</figcaption>
+</figure>
+<h2>The vehicle phases</h2>
+<p>Each phase is a usable product. A later phase adds parts. It does not replace them.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Vehicle</th>
+<th>What you can do</th>
+<th>New parts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Bicycle</td>
+<td>Dictate into GitHub Mobile. The agent opens a pull request. You merge. You install the app.</td>
+<td>Guardrails, template, repo, Deploy, Pages</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Scooter</td>
+<td>One tap in the Launcher creates the request. No merge tap.</td>
+<td>Launcher PWA, auto-merge</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Motorbike</td>
+<td>Each app is checked. The agent fixes its own failure.</td>
+<td>Validate job, retry comment</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Car</td>
+<td>Improve an app by voice. Roll back to any version.</td>
+<td>Version tags, rollback, app list</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Spaceship</td>
+<td>Native APK. Fast lane with your own LLM agent. Not built yet.</td>
+<td>Capacitor build, own agent</td>
+</tr>
+</tbody></table></div>
+<h2>What survives from phase to phase</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Code</th>
+<th>P1</th>
+<th>P2</th>
+<th>P3</th>
+<th>P4</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Android dictation</td>
+<td>none (OS feature)</td>
+<td>new</td>
+<td>kept</td>
+<td>kept</td>
+<td>kept</td>
+</tr>
+<tr>
+<td>GitHub Mobile</td>
+<td>none (app)</td>
+<td>new</td>
+<td>kept</td>
+<td>extended (alerts)</td>
+<td>kept</td>
+</tr>
+<tr>
+<td>Copilot agent</td>
+<td>none (service)</td>
+<td>new</td>
+<td>kept</td>
+<td>kept</td>
+<td>kept</td>
+</tr>
+<tr>
+<td>GitHub Pages</td>
+<td>none (service)</td>
+<td>new</td>
+<td>kept</td>
+<td>kept</td>
+<td>kept</td>
+</tr>
+<tr>
+<td>Repo and template</td>
+<td><code>template/</code>, <code>apps/</code></td>
+<td>new</td>
+<td>kept</td>
+<td>kept</td>
+<td>kept</td>
+</tr>
+<tr>
+<td>Guardrails</td>
+<td><code>.github/copilot-instructions.md</code></td>
+<td>new</td>
+<td>kept</td>
+<td>kept</td>
+<td>extended</td>
+</tr>
+<tr>
+<td>Deploy</td>
+<td><code>deploy.yml</code>, <code>scripts/build-site.mjs</code></td>
+<td>new</td>
+<td>kept</td>
+<td>kept</td>
+<td>kept</td>
+</tr>
+<tr>
+<td>Installed app</td>
+<td><code>apps/*</code></td>
+<td>new</td>
+<td>kept</td>
+<td>kept</td>
+<td>kept</td>
+</tr>
+<tr>
+<td>Launcher PWA</td>
+<td><code>launcher/</code></td>
+<td>–</td>
+<td>new</td>
+<td>kept</td>
+<td>extended</td>
+</tr>
+<tr>
+<td>Auto-merge</td>
+<td><code>validate.yml</code> job <code>automerge</code></td>
+<td>–</td>
+<td>new</td>
+<td>kept</td>
+<td>kept</td>
+</tr>
+<tr>
+<td>Validate</td>
+<td><code>validate.yml</code>, <code>scripts/validate.mjs</code>, <code>smoke.mjs</code></td>
+<td>–</td>
+<td>–</td>
+<td>new</td>
+<td>kept</td>
+</tr>
+<tr>
+<td>Version tags and rollback</td>
+<td><code>tag-versions.mjs</code>, <code>rollback.yml</code></td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>new</td>
+</tr>
+</tbody></table></div>
+<p>This repository contains phases 1 to 4 together. Parts that exist as a service need no code.</p>
+<h2>Why the Copilot agent writes the apps</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Copilot agent</th>
+<th>Your own LLM call</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tools and instructions</td>
+<td>Ready and tested</td>
+<td>You must build and tune them</td>
+</tr>
+<tr>
+<td>Quality</td>
+<td>The agent can run commands and fix its work</td>
+<td>One shot</td>
+</tr>
+<tr>
+<td>Secrets on the phone</td>
+<td>One GitHub token</td>
+<td>A GitHub token and an LLM key</td>
+</tr>
+<tr>
+<td>Latency</td>
+<td>5 to 15 minutes</td>
+<td>Seconds</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Copilot requests</td>
+<td>Pay for each call</td>
+</tr>
+</tbody></table></div>
+<p>The agent is slower. It needs less code and gives better results. An own LLM call is a possible later fast lane for tiny apps.</p>
+<h2>Why the pipeline has this shape</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Static PWAs on GitHub Pages</td>
+<td>No server to run, no cost, installable on Android</td>
+</tr>
+<tr>
+<td>One folder for each app, one repository</td>
+<td>One deploy, one set of guardrails</td>
+</tr>
+<tr>
+<td>Auto-merge only for <code>apps/&lt;name&gt;/</code></td>
+<td>The agent cannot change the pipeline by itself</td>
+</tr>
+<tr>
+<td><code>pull_request_target</code> for checks</td>
+<td>The checks come from <code>main</code>. The agent cannot edit them.</td>
+</tr>
+<tr>
+<td>Version tags</td>
+<td>A rollback needs no database. Git is the history.</td>
+</tr>
+<tr>
+<td>Launcher reads <code>apps.json</code></td>
+<td>The app list needs no token and no API call</td>
+</tr>
+<tr>
+<td>Build creates icons and the Content Security Policy</td>
+<td>The agent cannot forget them</td>
+</tr>
+</tbody></table></div>
+<h2>Limits</h2>
+<ul>
+<li>Each request takes minutes. The Launcher shows the status, and GitHub Mobile sends notifications.</li>
+<li>Apps run in the browser sandbox. They cannot use a server, and they have limited background features.</li>
+<li>All apps share one origin. See <a href="#security">Security</a>.</li>
+<li>An app is as good as the request and the agent. The checks find broken apps, not bad ideas.</li>
+</ul>
+
+<div class="pager" data-id="architecture"></div>
+</article>
+<article class="page" id="security" data-kind="explanation" data-title="Security">
+<p class="kind"><span class="dot"></span>Explanation</p>
+<h1>Security</h1>
+<p>This page explains what the pipeline protects, what it does not protect, and why.</p>
+<h2>What can go wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A generated app reads the Launcher token</td>
+<td>An attacker can use the token on your repository</td>
+</tr>
+<tr>
+<td>The agent changes the workflows or scripts</td>
+<td>The agent changes its own checks, or gets secrets</td>
+</tr>
+<tr>
+<td>The agent merges bad code to <code>main</code></td>
+<td>A broken or harmful app goes live</td>
+</tr>
+<tr>
+<td>You lose the phone</td>
+<td>Someone else can use the Launcher</td>
+</tr>
+<tr>
+<td>The token leaks</td>
+<td>Someone can create requests and read the repository</td>
+</tr>
+</tbody></table></div>
+<h2>What the pipeline does about it</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Stops</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fine-grained token for one repository</td>
+<td>A leak of the token reaching other repositories</td>
+<td>Permissions limited to one repository</td>
+</tr>
+<tr>
+<td>Separate <code>AGENT_PAT</code> token</td>
+<td>One leak giving both sets of permissions</td>
+<td>Two tokens with different permissions</td>
+</tr>
+<tr>
+<td>Content Security Policy on each app</td>
+<td>An app sending data to another server</td>
+<td><code>connect-src &#39;self&#39;</code>, no external images, scripts or forms</td>
+</tr>
+<tr>
+<td>Validation rules</td>
+<td>External resources, odd file types, symbolic links, the <code>v2a.</code> prefix</td>
+<td><code>scripts/validate.mjs</code></td>
+</tr>
+<tr>
+<td>Smoke test in a real browser</td>
+<td>Apps that break at run time or break the policy</td>
+<td><code>scripts/smoke.mjs</code></td>
+</tr>
+<tr>
+<td><code>pull_request_target</code></td>
+<td>The agent editing the checks</td>
+<td>The workflow and scripts come from <code>main</code></td>
+</tr>
+<tr>
+<td>Scope check</td>
+<td>The agent merging changes outside <code>apps/&lt;name&gt;/</code></td>
+<td><code>scripts/scope.mjs</code>. Other changes need a human.</td>
+</tr>
+<tr>
+<td><code>--match-head-commit</code></td>
+<td>A push after the check, before the merge</td>
+<td>GitHub refuses a merge of a different commit</td>
+</tr>
+<tr>
+<td>Per-job permissions</td>
+<td>A job using more access than it needs</td>
+<td>The job that reads agent files has read-only access and no secrets</td>
+</tr>
+<tr>
+<td>Retry limit</td>
+<td>An endless loop between the check and the agent</td>
+<td><code>MAX_RETRIES</code>, default 2</td>
+</tr>
+<tr>
+<td>Kill switch</td>
+<td>An unwanted automatic merge</td>
+<td>The variable <code>AUTOMERGE=off</code></td>
+</tr>
+</tbody></table></div>
+<h2>What stays risky</h2>
+<h3>All apps share one origin</h3>
+<p>GitHub Pages serves every repository of one account from <code>OWNER.github.io</code>. Browser storage belongs to the origin, not to the folder.
+A generated app can therefore read the Launcher settings in local storage, including the token.
+The Content Security Policy stops the app from sending the token by a network request. It does not stop every channel.
+An app can still navigate to another address with the token in it.</p>
+<p>The risk is real but small:</p>
+<ul>
+<li>The agent writes the apps from your own requests, under rules that forbid this.</li>
+<li>The token reaches one repository only.</li>
+<li>The validator refuses the <code>v2a.</code> prefix, which the Launcher uses for its keys. A determined attacker can hide it.</li>
+</ul>
+<p>If you accept apps from other people, or want a stronger guarantee, host the Launcher on a different origin than the apps.
+For example, put the apps in a repository of an organization, and the Launcher in a personal repository.
+The setting <strong>Apps address</strong> exists for this case.</p>
+<h3>The agent runs without approval</h3>
+<p>When you let Actions run on agent pull requests, the agent code can trigger workflows. The design limits the effect:</p>
+<ul>
+<li>The check workflow has no secrets in the job that reads agent files.</li>
+<li>Deploy runs only from <code>main</code>, after a merge.</li>
+<li>The scope check blocks automatic merges that touch workflows.</li>
+</ul>
+<p>A pull request that edits <code>.github/</code> still opens. It waits for you.</p>
+<h3>The public site</h3>
+<p>A public repository and its Pages site are visible to everyone. Do not put private data in an app or in a request.
+The text of each request stays in the issue.</p>
+<h3>Prompt injection</h3>
+<p>A request is text for an agent. Text that you dictate near other people can include their words. Read the pull request when the result looks odd.</p>
+<h2>If a token leaks or you lose the phone</h2>
+<ol>
+<li>Open <strong>Settings</strong>, <strong>Developer settings</strong>, <strong>Personal access tokens</strong> on GitHub.</li>
+<li>Delete the token. The Launcher stops working at once.</li>
+<li>Create a new token. See <a href="#create-access-tokens">How to create the access tokens</a>.</li>
+<li>Look at the repository <strong>Actions</strong> tab and the <strong>Commits</strong> page for actions that you did not do.</li>
+</ol>
+
+<div class="pager" data-id="security"></div>
+</article>
+</main>
+</div>
+<script>
+const PAGES = [{"id":"tutorial-first-app","kind":"tutorial","title":"Build your first app"},{"id":"set-up-the-repository","kind":"how-to","title":"Set up the repository"},{"id":"let-actions-run-on-copilot-pull-requests","kind":"how-to","title":"Let Actions run on Copilot PRs"},{"id":"create-access-tokens","kind":"how-to","title":"Create the access tokens"},{"id":"install-the-launcher-on-your-phone","kind":"how-to","title":"Install the Launcher"},{"id":"get-notifications-on-your-phone","kind":"how-to","title":"Get notifications"},{"id":"verify-the-pipeline","kind":"how-to","title":"Verify the pipeline"},{"id":"create-an-app-by-voice","kind":"how-to","title":"Create an app by voice"},{"id":"improve-an-app","kind":"how-to","title":"Improve an app"},{"id":"roll-back-an-app","kind":"how-to","title":"Roll back an app"},{"id":"fix-a-stuck-request","kind":"how-to","title":"Fix a stuck request"},{"id":"turn-off-automatic-merge","kind":"how-to","title":"Turn off auto-merge, limit retries"},{"id":"configuration","kind":"reference","title":"Configuration"},{"id":"app-contract","kind":"reference","title":"App contract"},{"id":"workflows","kind":"reference","title":"Workflows and commands"},{"id":"architecture","kind":"explanation","title":"Architecture"},{"id":"security","kind":"explanation","title":"Security"}];
+document.documentElement.classList.add('js');
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const pageIds = new Set(['home', ...PAGES.map((page) => page.id)]);
+const small = window.matchMedia('(max-width: 800px)');
+
+function show(id, { scroll = true } = {}) {
+  const target = pageIds.has(id) ? id : 'home';
+  $$('.page').forEach((page) => page.classList.toggle('active', page.id === target));
+  $$('nav a[data-id]').forEach((link) => {
+    if (link.dataset.id === target) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  const page = document.getElementById(target);
+  document.title = target === 'home' ? 'Voice to App documentation' : `${page.dataset.title} · Voice to App`;
+  if (scroll) window.scrollTo(0, 0);
+  $('#menu-box').open = !small.matches || target === 'home';
+}
+
+function buildPagers() {
+  const order = PAGES;
+  $$('.pager').forEach((pager) => {
+    const index = order.findIndex((page) => page.id === pager.dataset.id);
+    const link = (page, cls, label) => `<a class="${cls}" href="#${page.id}"><small>${label}</small>${page.title}</a>`;
+    pager.innerHTML = (index > 0 ? link(order[index - 1], 'prev', '← Previous') : '')
+      + (index < order.length - 1 ? link(order[index + 1], 'next', 'Next →') : '');
+  });
+}
+
+function addCopyButtons() {
+  $$('main pre').forEach((pre) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy';
+    button.textContent = 'Copy';
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText.replace(/\nCopy$/, ''));
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Select the text';
+      }
+      setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+    });
+    pre.append(button);
+  });
+}
+
+function setupFilter() {
+  const input = $('#filter');
+  input.addEventListener('input', () => {
+    const query = input.value.trim().toLowerCase();
+    let total = 0;
+    $$('.nav-group').forEach((group) => {
+      let visible = 0;
+      $$('li', group).forEach((item) => {
+        const match = !query || item.textContent.toLowerCase().includes(query);
+        item.hidden = !match;
+        if (match) visible += 1;
+      });
+      $$('h3', group).forEach((heading) => {
+        const list = heading.nextElementSibling;
+        heading.hidden = !$$('li', list).some((item) => !item.hidden);
+      });
+      group.hidden = visible === 0;
+      total += visible;
+    });
+    $('#no-match').hidden = total > 0;
+  });
+}
+
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+$$('nav a[data-id]').forEach((link) => link.addEventListener('click', () => {
+  if (small.matches) setTimeout(() => { $('#menu-box').open = false; }, 0);
+}));
+small.addEventListener('change', () => { $('#menu-box').open = !small.matches; });
+
+buildPagers();
+addCopyButtons();
+setupFilter();
+show(location.hash.slice(1), { scroll: false });
+
+</script>
+</body>
+</html>

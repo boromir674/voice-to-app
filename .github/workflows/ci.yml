@@ -1,0 +1,26 @@
+name: CI
+
+# Tests for the tooling of this repository. App checks run in "Validate agent PR".
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/**', 'launcher/**', 'test/**', 'template/**', 'package.json', '.github/workflows/ci.yml']
+  pull_request:
+    paths: ['scripts/**', 'launcher/**', 'test/**', 'template/**', 'package.json', '.github/workflows/ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run smoke
