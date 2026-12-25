@@ -1,17 +1,32 @@
 # Changelog
 
-All notable changes to this project are in this file.
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+This file has one entry per commit on `main`, newest first. Each entry describes the diff of that commit against its parent.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+A commit cannot contain its own hash. The commit that edits this file therefore appears under **Unreleased**.
+Replace "this commit" with the hash when the next commit is made.
 
-Nothing yet. The prioritized backlog from the persona workshop is the input for the next iteration.
+## Unreleased
 
-## [0.1.0] - 2026-12-25
+### this commit: docs: restructure CHANGELOG.md to one entry per commit
 
-First version. It covers phases 1 to 4 of the plan: bicycle, scooter, motorbike and car.
-The pipeline was tested with unit tests, a headless browser, and a mocked GitHub API.
-It has not run against real GitHub yet.
+#### Changed
+
+- `CHANGELOG.md`: replaced the single "0.1.0" release summary with one entry per commit.
+  The old summary described the whole of `07ad37b` under a version heading. It was not a diff of the previous commit.
+
+## be7d664 - docs: add CHANGELOG.md for version 0.1.0 (2026-12-25)
+
+Parent: `07ad37b`. 1 file changed, 50 insertions.
+
+### Added
+
+- `CHANGELOG.md`: a release summary of the first version, with a "Known limits" section.
+
+## 07ad37b - feat: add the voice-to-app pipeline (2026-12-25)
+
+Root commit. 43 files added, 3958 insertions. It covers phases 1 to 4 of the plan: bicycle, scooter, motorbike and car.
+The pipeline was tested with unit tests, a headless browser, and a mocked GitHub API. It has not run against real GitHub yet.
 
 ### Added
 
@@ -39,7 +54,7 @@ It has not run against real GitHub yet.
 - **Unit tests**: 39 tests in `test/`.
 - **Documentation**: `docs/index.html` is one self-contained file in the Diátaxis structure.
   It has one tutorial, 11 how-to guides, 3 reference pages, and 2 explanation pages. It includes a flow diagram.
-- `README.md` with the repository overview and the local commands.
+- `README.md` with the repository overview and the local commands. `package.json`, `package-lock.json` and `.gitignore`.
 
 ### Known limits
 
@@ -47,4 +62,3 @@ It has not run against real GitHub yet.
 - Not verified on real GitHub: whether Actions runs on Copilot pull requests without approval.
 - All apps share one origin with the Launcher. A generated app can read the Launcher token from local storage.
   The Content Security Policy blocks network leaks but not navigation leaks.
-- The repository has no git remote. Nothing was pushed.
