@@ -1,0 +1,10 @@
+{
+  "name": "Steampunk Hello",
+  "short_name": "Hello",
+  "description": "A mobile-first Hello World greeting with a steampunk aesthetic.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9dcc0",
+  "theme_color": "#302419"
+}
