@@ -60,6 +60,9 @@
     <h1>Walls stay private.</h1>
     <p class="status" role="status">See-through-wall sensing isn’t available in this app.</p>
     <p>A regular phone browser can’t access the raw Wi-Fi measurements needed to form an image through a wall. Wi-Fi signal changes are not a reliable view of what is behind one.</p>
+    <h2>Could another technology help?</h2>
+    <p>WebAssembly can speed up processing, but it cannot give this browser app access to restricted Wi-Fi measurements. Android’s native APIs require a separate native app and do not generally provide the raw measurements needed for this kind of sensing.</p>
+    <p>Research approaches such as Wi-Fi pose estimation need suitable hardware and radio measurements, as well as a carefully configured setup. Switching libraries alone cannot make them work in this app or guarantee a reliable view through a wall.</p>
     <p class="detail">This app does not scan, record, or transmit Wi-Fi data. It works offline.</p>
   </main>
   <script>
