@@ -121,6 +121,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      issues: write
       pull-requests: write
       actions: write
     env:
@@ -182,6 +183,10 @@ jobs:
           fi
           gh api -X DELETE "repos/$REPO/git/refs/heads/$HEAD_REF" || echo "::warning::The branch was not deleted."
           gh workflow run deploy.yml --repo "$REPO" --ref main
+          # A merge with GITHUB_TOKEN leaves the linked request open.
+          for issue in $(gh pr view "$PR" --repo "$REPO" --json closingIssuesReferences --jq '.closingIssuesReferences[].number'); do
+            gh issue close "$issue" --repo "$REPO" || echo "::warning::Issue $issue was not closed."
+          done
           base="https://${OWNER,,}.github.io/${REPO_NAME}"
           body="Checks passed. Merged by the pipeline. The app is live in about 2 minutes:"
           for slug in $(node scripts/scope.mjs --slugs < files.txt); do
