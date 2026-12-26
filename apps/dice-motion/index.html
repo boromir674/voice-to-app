@@ -99,6 +99,9 @@
     }
     button:disabled { opacity: .7; }
     #status { min-height: 1.5em; margin-bottom: 0; }
+    details { margin-top: 1rem; text-align: left; }
+    summary { min-height: 44px; cursor: pointer; }
+    li { margin: .5rem 0; }
   </style>
 </head>
 <body>
@@ -116,7 +119,17 @@
       </div>
     </div>
     <button id="enable" type="button">Enable motion</button>
-    <p id="status" aria-live="polite">Enable motion to get started.</p>
+    <p id="status" aria-live="polite">Checking motion sensors…</p>
+    <details>
+      <summary>Motion not working? Setup and help</summary>
+      <ol>
+        <li>Open this app on your phone over HTTPS. Tilt or shake it; if asked, tap <strong>Enable motion</strong> and allow access.</li>
+        <li><strong>Android:</strong> In Chrome, open Settings → Site settings → Motion sensors, if available, and allow access. Also check that “Sensors Off” is not enabled in your phone’s Quick Settings.</li>
+        <li><strong>iPhone or iPad:</strong> Open Settings → Safari (or Settings → Apps → Safari) → Motion &amp; Orientation Access and turn it on. Return to the app and allow the prompt.</li>
+        <li>If access was blocked, check this site's permissions in your browser settings, then return and tap <strong>Enable motion</strong> again. If the installed app still cannot access sensors, open it in your browser instead.</li>
+      </ol>
+      <p>Some devices or browsers do not provide motion data. You can always drag the die with your finger.</p>
+    </details>
   </main>
   <script>
     const stage = document.getElementById('stage');
@@ -139,6 +152,7 @@
     let lastFrame = 0;
     let sensorTimeout;
     let motionReceived = false;
+    let lastOrientation = 0;
 
     function motionAvailable() {
       if (motionReceived) return;
@@ -169,17 +183,24 @@
     function handleOrientation(event) {
       if (!Number.isFinite(event.gamma) || !Number.isFinite(event.beta)) return;
       motionAvailable();
+      lastOrientation = Date.now();
       ax = clamp(event.gamma, -45, 45) / 45 * 720;
       ay = clamp(event.beta, -45, 45) / 45 * 720;
     }
 
     function handleMotion(event) {
       const acceleration = event.acceleration;
+      const gravity = event.accelerationIncludingGravity;
       const rotation = event.rotationRate;
       if (
         (acceleration && [acceleration.x, acceleration.y].some(Number.isFinite)) ||
+        (gravity && [gravity.x, gravity.y].some(Number.isFinite)) ||
         (rotation && [rotation.alpha, rotation.beta, rotation.gamma].some(Number.isFinite))
       ) motionAvailable();
+      if (gravity && Date.now() - lastOrientation > 1000) {
+        if (Number.isFinite(gravity.x)) ax = clamp(gravity.x, -9.8, 9.8) / 9.8 * 720;
+        if (Number.isFinite(gravity.y)) ay = clamp(gravity.y, -9.8, 9.8) / 9.8 * 720;
+      }
       if (acceleration) {
         if (Number.isFinite(acceleration.x)) vx += clamp(acceleration.x, -12, 12) * 18;
         if (Number.isFinite(acceleration.y)) vy -= clamp(acceleration.y, -12, 12) * 18;
@@ -233,24 +254,37 @@
       die.style.transform = `translate3d(${x}px, ${y}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
     }
 
-    async function enableMotion() {
-      if (window.isSecureContext === false) {
-        status.textContent = 'Motion requires HTTPS. Open this app over a secure connection.';
-        return;
-      }
-      const sensors = [
+    function getSensors() {
+      return [
         [typeof DeviceMotionEvent !== 'undefined' ? DeviceMotionEvent : null, 'devicemotion', handleMotion],
         [typeof DeviceOrientationEvent !== 'undefined' ? DeviceOrientationEvent : null, 'deviceorientation', handleOrientation],
       ].filter(([sensor]) => sensor);
+    }
+
+    function waitForMotion() {
+      if (motionReceived) return;
+      button.disabled = false;
+      status.textContent = 'Waiting for motion data. Tilt or shake your phone; see setup and help below if nothing happens.';
+      clearTimeout(sensorTimeout);
+      sensorTimeout = setTimeout(() => {
+        if (motionReceived) return;
+        status.textContent = 'No motion data received. Open setup and help below, then tap Enable motion to retry.';
+      }, 5000);
+    }
+
+    async function enableMotion() {
+      if (window.isSecureContext === false) {
+        status.textContent = 'Motion requires HTTPS. Open this app over a secure connection; see setup and help below.';
+        return;
+      }
+      const sensors = getSensors();
       if (!sensors.length) {
-        status.textContent = 'Motion sensors are not available in this browser.';
+        status.textContent = 'Motion sensors are not available in this browser. You can still drag the die.';
         return;
       }
       button.disabled = true;
       status.textContent = 'Checking motion access…';
-      window.removeEventListener('devicemotion', handleMotion);
-      window.removeEventListener('deviceorientation', handleOrientation);
-      motionReceived = false;
+      clearTimeout(sensorTimeout);
       try {
         // iOS shows one prompt; ask sequentially inside the tap so the second call is not rejected.
         let allowed = false;
@@ -265,17 +299,13 @@
             }
           } catch {}
         }
+        if (motionReceived) return;
         if (!allowed) {
           button.disabled = false;
-          status.textContent = 'Motion access was not allowed. You can still drag the die with your finger, or allow motion in settings and tap again.';
+          status.textContent = 'Motion access was not allowed. Open setup and help below, then tap Enable motion to retry.';
           return;
         }
-        status.textContent = 'Waiting for motion sensors. Tilt or shake your phone.';
-        clearTimeout(sensorTimeout);
-        sensorTimeout = setTimeout(() => {
-          button.disabled = false;
-          status.textContent = 'No motion data received. Check browser or device motion settings, or open the app in your browser, then try again.';
-        }, 5000);
+        waitForMotion();
       } catch {
         button.disabled = false;
         status.textContent = 'Could not access motion. Check your browser or device settings, then try again.';
@@ -306,6 +336,16 @@
     window.addEventListener('resize', centerDie);
     centerDie();
     requestAnimationFrame(animate);
+    if (window.isSecureContext === false) {
+      status.textContent = 'Motion requires HTTPS. Open this app over a secure connection; see setup and help below.';
+    } else {
+      const sensors = getSensors();
+      const automatic = sensors.filter(([sensor]) => typeof sensor.requestPermission !== 'function');
+      for (const [, name, handler] of automatic) window.addEventListener(name, handler);
+      if (automatic.length) waitForMotion();
+      else if (sensors.length) status.textContent = 'Tap Enable motion and allow access, then tilt or shake your phone.';
+      else status.textContent = 'Motion sensors are not available in this browser. You can still drag the die.';
+    }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   </script>
 </body>
