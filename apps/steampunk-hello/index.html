@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#302419">
+  <title>Steampunk Hello</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: Georgia, "Times New Roman", serif;
+      background: #e9dcc0;
+      color: #302419;
+    }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      box-sizing: border-box;
+      background:
+        radial-gradient(ellipse at 50% 40%, #fff8e6 0, transparent 70%),
+        repeating-linear-gradient(135deg, transparent 0 12px, rgb(82 55 31 / 3%) 12px 13px),
+        #e9dcc0;
+    }
+    main {
+      position: relative;
+      width: min(28rem, calc(100% - 2rem));
+      margin: 1rem;
+      padding: clamp(2.5rem, 10vw, 4rem) 1.5rem;
+      box-sizing: border-box;
+      text-align: center;
+      border: 1px solid #9a6b30;
+      outline: 4px double #c49a52;
+      outline-offset: -9px;
+      background: linear-gradient(145deg, #f8edcf, #e4d0a8);
+      box-shadow: 0 1rem 2.5rem rgb(50 36 25 / 22%), inset 0 0 2rem rgb(154 107 48 / 12%);
+    }
+    main::before, main::after {
+      content: "✦";
+      position: absolute;
+      top: 1rem;
+      color: #9a6b30;
+      font-size: 1rem;
+    }
+    main::before { left: 1rem; }
+    main::after { right: 1rem; }
+    .ornament {
+      display: grid;
+      place-items: center;
+      width: 4.5rem;
+      height: 4.5rem;
+      margin: 0 auto 1.75rem;
+      border: 2px solid #9a6b30;
+      border-radius: 50%;
+      color: #8b4e24;
+      font-size: 2rem;
+      box-shadow: 0 0 0 5px #d4b77c, 0 0 0 7px #9a6b30;
+    }
+    .eyebrow {
+      margin: 0 0 0.75rem;
+      color: #795629;
+      font: 700 0.7rem/1.4 system-ui, sans-serif;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      color: #3b291c;
+      font-size: clamp(2.5rem, 12vw, 3.5rem);
+      line-height: 1.05;
+      text-shadow: 1px 2px 0 #d2b579;
+    }
+    .message {
+      margin: 1.25rem 0 0;
+      color: #5e4932;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { background: #211a14; color: #f0dfbb; }
+      body {
+        background:
+          radial-gradient(ellipse at 50% 40%, #443323 0, transparent 70%),
+          repeating-linear-gradient(135deg, transparent 0 12px, rgb(255 255 255 / 2%) 12px 13px),
+          #211a14;
+      }
+      main {
+        border-color: #bd9149;
+        outline-color: #8d6834;
+        background: linear-gradient(145deg, #382a1c, #2b2118);
+        box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 40%), inset 0 0 2rem rgb(189 145 73 / 10%);
+      }
+      .ornament { border-color: #bd9149; color: #e0b56d; box-shadow: 0 0 0 5px #45351f, 0 0 0 7px #bd9149; }
+      .eyebrow, main::before, main::after { color: #d3aa65; }
+      h1 { color: #f0dfbb; text-shadow: 1px 2px 0 #17110c; }
+      .message { color: #d0bd9b; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="ornament" aria-hidden="true">⚙</div>
+    <p class="eyebrow">A curious little greeting</p>
+    <h1>Hello,<br>World!</h1>
+    <p class="message">A bright beginning, with a touch of brass and wonder.</p>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
