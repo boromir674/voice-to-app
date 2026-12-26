@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f6feb">
+  <title>Counter</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    main { width: min(28rem, 100%); padding: 1.5rem; box-sizing: border-box; text-align: center; }
+    button { min-height: 44px; min-width: 44px; padding: 0 1.25rem; font: inherit; border-radius: 0.5rem; }
+    output { display: block; margin: 1rem 0; font-size: 3rem; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Counter</h1>
+    <output id="count" aria-live="polite">0</output>
+    <button id="subtract" type="button" aria-label="Subtract one">−</button>
+    <button id="add" type="button" aria-label="Add one">+</button>
+  </main>
+  <script>
+    const count = document.getElementById('count');
+    try {
+      const saved = localStorage.getItem('counter.count');
+      if (saved !== null && Number.isSafeInteger(Number(saved))) count.textContent = String(Number(saved));
+    } catch {}
+    function changeCount(amount) {
+      const next = Number(count.textContent) + amount;
+      if (!Number.isSafeInteger(next)) return;
+      count.textContent = String(next);
+      try { localStorage.setItem('counter.count', count.textContent); } catch {}
+    }
+    document.getElementById('subtract').addEventListener('click', () => changeCount(-1));
+    document.getElementById('add').addEventListener('click', () => changeCount(1));
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

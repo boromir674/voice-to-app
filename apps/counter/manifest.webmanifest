@@ -1,0 +1,10 @@
+{
+  "name": "Counter",
+  "short_name": "Counter",
+  "description": "A counter with plus and minus buttons.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f6feb"
+}
