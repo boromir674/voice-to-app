@@ -1,0 +1,10 @@
+{
+  "name": "Wall Sense",
+  "short_name": "Wall Sense",
+  "description": "Explains what a phone browser can and cannot do with Wi-Fi sensing.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f7f5",
+  "theme_color": "#15343b"
+}

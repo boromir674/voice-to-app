@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#15343b">
+  <title>Wall Sense</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: system-ui, sans-serif;
+      --surface: #f2f7f5;
+      --ink: #15343b;
+      --muted: #435b60;
+      --accent: #136b60;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --surface: #182725;
+        --ink: #e4f2ee;
+        --muted: #b1c8c2;
+        --accent: #8de0c7;
+      }
+    }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      box-sizing: border-box;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    main { width: min(34rem, 100%); padding: 1.5rem; box-sizing: border-box; }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0.6rem 0 1rem; font-size: clamp(2rem, 9vw, 3rem); line-height: 1.08; }
+    .status {
+      margin: 1.5rem 0;
+      padding: 1rem;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      border-radius: 1rem;
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+      font-weight: 700;
+    }
+    p { line-height: 1.6; }
+    .detail { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Wi-Fi sensing</p>
+    <h1>Walls stay private.</h1>
+    <p class="status" role="status">See-through-wall sensing isn’t available in this app.</p>
+    <p>A regular phone browser can’t access the raw Wi-Fi measurements needed to form an image through a wall. Wi-Fi signal changes are not a reliable view of what is behind one.</p>
+    <p class="detail">This app does not scan, record, or transmit Wi-Fi data. It works offline.</p>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
