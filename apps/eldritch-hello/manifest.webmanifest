@@ -1,0 +1,10 @@
+{
+  "name": "Eldritch Hello",
+  "short_name": "Hello",
+  "description": "A simple Hello World greeting wrapped in eldritch gothic atmosphere.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#100d0d",
+  "theme_color": "#100d0d"
+}
