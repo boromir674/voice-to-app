@@ -1,0 +1,10 @@
+{
+  "name": "Futuristic Hello World",
+  "short_name": "Hello World",
+  "description": "A mobile-first futuristic Hello World greeting.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#080d18"
+}
