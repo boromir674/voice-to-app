@@ -16,12 +16,58 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
-    # Only ready pull requests from the Copilot agent in this repository.
+  agent-done:
+    # Only pull requests from the Copilot agent in this repository.
+    # The agent cannot mark its pull request as ready, so a draft alone means nothing.
+    # Wait for the "agent finished" entry in the timeline.
+    # A new push cancels this run and starts a new one.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository
       && startsWith(github.event.pull_request.head.ref, 'copilot/')
-      && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    permissions:
+      issues: read
+      pull-requests: read
+    outputs:
+      go: ${{ steps.wait.outputs.go }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      ACTION: ${{ github.event.action }}
+    steps:
+      - name: Wait for the agent to finish
+        id: wait
+        shell: bash
+        run: |
+          deadline=$((SECONDS + 3600))
+          while :; do
+            read -r state draft < <(gh api "repos/$REPO/pulls/$PR" --jq '"\(.state) \(.draft)"')
+            if [ "$state" != open ]; then
+              echo "The pull request is closed. Nothing to do."
+              exit 0
+            fi
+            # A person who selects "Ready for review" decides that the work is done.
+            if [ "$ACTION" = ready_for_review ]; then break; fi
+            last=$(gh api --paginate "repos/$REPO/issues/$PR/timeline" \
+              --jq '.[] | .event // empty | select(startswith("copilot_work_"))' | tail -n 1)
+            case "$last" in
+              copilot_work_finished) break ;;
+              copilot_work_started) ;;
+              *) if [ "$draft" = false ]; then break; fi ;;
+            esac
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::The agent did not report that it finished (last event: ${last:-none}). Select 'Ready for review' on the pull request to continue."
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+  validate:
+    needs: agent-done
+    if: needs.agent-done.outputs.go == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -72,7 +118,6 @@ jobs:
     if: >-
       needs.validate.result == 'success'
       && vars.AUTOMERGE != 'off'
-      && !startsWith(github.event.pull_request.title, '[WIP]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -83,8 +128,10 @@ jobs:
       REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
       OWNER: ${{ github.repository_owner }}
       REPO_NAME: ${{ github.event.repository.name }}
+      AGENT_PAT: ${{ secrets.AGENT_PAT }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -110,7 +157,30 @@ jobs:
       - name: Merge and deploy
         if: steps.scope.outputs.inside == 'true'
         run: |
-          gh pr merge "$PR" --repo "$REPO" --squash --delete-branch --match-head-commit "$HEAD_SHA"
+          read -r draft title < <(gh api "repos/$REPO/pulls/$PR" --jq '"\(.draft) \(.title)"')
+          if [[ "$title" == "[WIP]"* ]]; then
+            echo "::notice::The title starts with [WIP]. Not merged."
+            exit 0
+          fi
+          if [ "$draft" = true ] && ! gh pr ready "$PR" --repo "$REPO"; then
+            if [ -n "$AGENT_PAT" ]; then
+              # An event made with a personal token starts a new run. That run merges.
+              GH_TOKEN="$AGENT_PAT" gh pr ready "$PR" --repo "$REPO"
+            else
+              gh pr comment "$PR" --repo "$REPO" --body \
+                "Checks passed, but the pipeline could not mark this draft as ready. Select **Ready for review** to merge and publish."
+            fi
+            exit 0
+          fi
+          # This call fails if the pull request is already merged or has a new commit.
+          if ! gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$HEAD_SHA"; then
+            if [ "$(gh api "repos/$REPO/pulls/$PR" --jq .merged)" = true ]; then
+              echo "::notice::Someone else merged this pull request. Their push starts Deploy."
+              exit 0
+            fi
+            exit 1
+          fi
+          gh api -X DELETE "repos/$REPO/git/refs/heads/$HEAD_REF" || echo "::warning::The branch was not deleted."
           gh workflow run deploy.yml --repo "$REPO" --ref main
           base="https://${OWNER,,}.github.io/${REPO_NAME}"
           body="Checks passed. Merged by the pipeline. The app is live in about 2 minutes:"
@@ -121,7 +191,8 @@ jobs:
 
   retry:
     needs: validate
-    if: needs.validate.result == 'failure'
+    # Without a status function, GitHub adds success() and skips this job after a failure.
+    if: "!cancelled() && needs.validate.result == 'failure'"
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write

@@ -296,11 +296,16 @@ git push -u origin main
 </li>
 <li><p>Under <strong>Build and deployment</strong>, set <strong>Source</strong> to <strong>GitHub Actions</strong>.</p>
 </li>
+<li><p>Your first push ran <strong>Deploy</strong> before Pages was on, so that run fails with &quot;404 Not Found&quot;. Select <strong>Actions</strong>, <strong>Deploy</strong>, <strong>Run workflow</strong>.</p>
+</li>
 <li><p>Select <strong>Settings</strong>, <strong>Actions</strong>, <strong>General</strong>.</p>
 </li>
 <li><p>Under <strong>Workflow permissions</strong>, select <strong>Read and write permissions</strong>. Select <strong>Save</strong>.</p>
 </li>
 <li><p>Select <strong>Settings</strong>, <strong>General</strong>. Under <strong>Pull Requests</strong>, make sure <strong>Allow squash merging</strong> is on.</p>
+</li>
+<li><p>On the same page, under <strong>Features</strong>, set the <strong>Pull requests</strong> access to <strong>Collaborators only</strong>.
+Strangers can then not open a pull request from a fork. You cannot turn off forks for a public repository.</p>
 </li>
 <li><p>Select <strong>Issues</strong>, <strong>Labels</strong>, <strong>New label</strong>. Create the label <code>voice-to-app</code>.</p>
 </li>
@@ -340,15 +345,47 @@ The pipeline must check and merge the pull request without you. You therefore tu
 <ol>
 <li>Open the repository on GitHub. Select <strong>Settings</strong>.</li>
 <li>Select <strong>Copilot</strong>, then <strong>Cloud agent</strong>.</li>
-<li>Find the section about GitHub Actions workflow runs.</li>
-<li>Turn on the option that lets workflows run without approval.
-GitHub can change the label of this option. It always warns that unreviewed agent code can run workflows.</li>
-<li>Select <strong>Save</strong>, if the page shows a save button.</li>
+<li>Under <strong>Policies</strong>, turn <strong>Off</strong> the option <strong>Require approval for workflow runs</strong>.
+GitHub can change the label. It warns that unreviewed agent code can run workflows.</li>
+<li>Leave the options under <strong>Automations</strong> as they are, including <strong>Require approval for workflows on automation pull requests</strong>.
+This pipeline does not use automations.</li>
 </ol>
+
+<h2>Allow the validation workflow's event</h2>
+<p>GitHub blocks <code>pull_request_target</code> by default in public
+repositories. Without a policy allowing it, <strong>Validate agent PR</strong>
+fails at startup, before any checks run.</p>
+<ol>
+<li>Open the repository's <strong>Settings</strong> → <strong>Actions</strong>
+→ <strong>Policies</strong>.</li>
+<li>Create an Actions policy. Name it, for example,
+<code>Allow agent validation</code>, and set enforcement to
+<strong>Active</strong>.</li>
+<li>Target only <code>.github/workflows/validate.yml</code>.</li>
+<li>Under event restrictions, allow <code>pull_request_target</code>.
+Save the policy.</li>
+</ol>
+<p>Policies are allowlists: include every event needed by any workflow
+targeted by the policy. Organization or enterprise policies may still block
+the event; ask an administrator if necessary.</p>
+<blockquote>
+<p><strong>Security:</strong> This opts the targeted workflow out of
+GitHub's default protection. The workflow loads PR-supplied app code in a
+browser during smoke testing. Review the workflow and its permissions before
+allowing it; do not assume the PR code is only read as data.</p>
+<p><strong>Recommended:</strong> accept pull requests from collaborators only. Select <strong>Settings</strong>, <strong>General</strong>, <strong>Features</strong>,
+and set the <strong>Pull requests</strong> access to <strong>Collaborators only</strong>. Your agent's pull requests still open, because they run under your account.
+Strangers can then not use a fork to start this workflow.</p>
+</blockquote>
+<p>For a pull request that was blocked before you added the policy, mark it
+<strong>Ready for review</strong>. That starts a new run. If it remains
+blocked, inspect <strong>Actions → Policy insights</strong>.</p>
+
 <h2>Why this is safe enough</h2>
 <ul>
 <li>The check workflow runs from <code>main</code>. The agent cannot change its own checks.</li>
-<li>The workflow reads the agent files as data. It never runs the agent scripts.</li>
+<li>A pull request from a fork can start the workflow, but every job is skipped. The jobs run only for a <code>copilot/</code> branch of this repository.</li>
+<li>The workflow does not run scripts from the pull request with Node. The smoke test does run the app code in a browser, in a job with read access only.</li>
 <li>Only changes inside <code>apps/&lt;name&gt;/</code> merge automatically.</li>
 <li>A Content Security Policy limits what each published app can do.</li>
 </ul>
@@ -381,7 +418,7 @@ The pipeline then continues as normal.</p>
 <tr>
 <td><code>AGENT_PAT</code></td>
 <td>In the repository secrets</td>
-<td>Lets the pipeline comment <code>@copilot</code> to ask the agent to fix a failed check</td>
+<td>Lets the pipeline comment <code>@copilot</code> to ask the agent to fix a failed check. Also marks a draft as ready, if GitHub refuses the built-in token.</td>
 </tr>
 </tbody></table></div>
 <p>Create two separate tokens. A leak of one token then does not give the other permissions.</p>
@@ -590,7 +627,7 @@ If you lose the phone, delete the token on GitHub. See <a href="#security">Secur
 <ol>
 <li>The Launcher can assign the Copilot agent by API.</li>
 <li>Actions runs on the agent pull request without approval.</li>
-<li>The agent pull request leaves the draft state when the work is done.</li>
+<li>The pipeline notices that the agent finished, and marks the draft pull request as ready.</li>
 </ol>
 <h2>Before you start</h2>
 <ul>
@@ -603,10 +640,10 @@ If you lose the phone, delete the token on GitHub. See <a href="#security">Secur
 <li>Open the issue from the <strong>Agent work</strong> list. Wait 1 minute.</li>
 <li><strong>Check 1.</strong> The issue has the assignee <strong>Copilot</strong>, and the agent added a reaction or a comment.</li>
 <li>Wait up to 15 minutes. A pull request appears. Its branch name starts with <code>copilot/</code>.</li>
-<li>Wait until the agent finishes.</li>
-<li><strong>Check 2.</strong> The pull request is no longer a draft. It has no <code>[WIP]</code> in the title.</li>
-<li>Open the <strong>Actions</strong> tab. A <strong>Validate agent PR</strong> run starts for the pull request.
-The run starts without the <strong>Approve and run workflows</strong> button.</li>
+<li>Open the <strong>Actions</strong> tab. A <strong>Validate agent PR</strong> run starts while the pull request is still a draft.
+Its <strong>agent-done</strong> job waits for the agent. Do not select anything. Do not merge by hand.
+Runs with the state &quot;cancelled&quot; are normal: each new push of the agent replaces the run.</li>
+<li><strong>Check 2.</strong> After the agent finishes, the <strong>agent-done</strong> job turns green and the pull request is no longer a draft.</li>
 <li><strong>Check 3.</strong> The <strong>validate</strong> job and the <strong>automerge</strong> job are green.</li>
 <li>The pull request is merged. A comment shows the address of the new app.</li>
 <li>Wait for the <strong>Deploy</strong> run to finish. Open the address from the comment.</li>
@@ -628,12 +665,12 @@ The run starts without the <strong>Approve and run workflows</strong> button.</l
 </tr>
 <tr>
 <td>2</td>
-<td>The pull request stays a draft after the agent finished.</td>
-<td>Mark it <strong>Ready for review</strong> by hand. Then report this as a pipeline limit. The auto-merge needs a non-draft pull request.</td>
+<td>The <strong>agent-done</strong> job fails after 60 minutes, or the pull request stays a draft.</td>
+<td>See &quot;The pull request stays a draft&quot; in <a href="#fix-a-stuck-request">How to fix a stuck request</a>.</td>
 </tr>
 <tr>
 <td>3</td>
-<td>No <strong>Validate agent PR</strong> run, or the run waits for approval.</td>
+<td>No <strong>Validate agent PR</strong> run, a &quot;Startup failure&quot;, or the run waits for approval.</td>
 <td>Do <a href="#let-actions-run-on-copilot-pull-requests">How to let Actions run on Copilot pull requests</a>.</td>
 </tr>
 </tbody></table></div>
@@ -733,7 +770,7 @@ The Launcher shows &quot;Sent as issue #N&quot;.</li>
 <h2>Steps</h2>
 <ol>
 <li>Open the Launcher.</li>
-<li>In the list at the top, select <strong>Improve: <app name></strong>.</li>
+<li>In the list at the top, select <strong>Improve: &lt;app name&gt;</strong>.</li>
 <li>Tap in the text field. Say or type the change. Example: &quot;Add a dark theme.&quot;</li>
 <li>Tap <strong>Send to the agent</strong>.</li>
 <li>Wait for the notification. The pipeline merges the change and deploys it.</li>
@@ -837,10 +874,13 @@ A rollback does not delete history. It creates a new version with the old conten
 <li>If the task failed, add a comment on the issue: <code>@copilot try again</code>.</li>
 </ol>
 <h2>The pull request stays a draft</h2>
-<p>The pipeline merges only non-draft pull requests.</p>
+<p>A draft is normal while the agent works. The agent cannot mark its own pull request as ready. The pipeline does this after the checks pass.</p>
 <ol>
-<li>Open the pull request. Check that the agent finished its work.</li>
-<li>Select <strong>Ready for review</strong>.</li>
+<li>Open the <strong>Validate agent PR</strong> run. If the <strong>agent-done</strong> job is still running, wait.</li>
+<li>If the job failed, check that the agent finished its work. Then select <strong>Ready for review</strong>. That starts a new run.</li>
+<li>If a comment says that the pipeline could not mark the draft as ready, select <strong>Ready for review</strong>.
+To avoid this step, <a href="#create-access-tokens">create the <code>AGENT_PAT</code> secret</a>.</li>
+<li>Do not select <strong>Merge</strong> while a run is in progress. The pipeline merges by itself.</li>
 </ol>
 <h2>No &quot;Validate agent PR&quot; run starts</h2>
 <ol>
@@ -896,8 +936,8 @@ npm run smoke
 <li>Select <strong>New repository variable</strong>.</li>
 <li>Enter the name <code>AUTOMERGE</code> and the value <code>off</code>. Select <strong>Add variable</strong>.</li>
 </ol>
-<p>The checks still run. The pipeline no longer merges. Open the pull request in GitHub Mobile, read it, and select <strong>Merge</strong>.
-Your merge starts the <strong>Deploy</strong> workflow.</p>
+<p>The checks still run. The pipeline no longer merges. This gives you one approval step: open the pull request in GitHub Mobile, read it,
+select <strong>Ready for review</strong>, then <strong>Merge</strong>. Your merge starts the <strong>Deploy</strong> workflow.</p>
 <h2>Turn automatic merge on again</h2>
 <p>Delete the variable <code>AUTOMERGE</code>, or change its value to <code>on</code>.</p>
 <h2>Change the number of fix attempts</h2>
@@ -1367,16 +1407,22 @@ A Content Security Policy violation is a console error. An app that calls anothe
 </tr>
 </thead>
 <tbody><tr>
+<td><code>agent-done</code></td>
+<td>The pull request is from this repository and has a <code>copilot/</code> branch. A draft also counts.</td>
+<td><code>issues</code>, <code>pull-requests</code>: read</td>
+<td>Wait until the pull request timeline says that the agent finished. <strong>Ready for review</strong> ends the wait at once. Fail after 60 minutes.</td>
+</tr>
+<tr>
 <td><code>validate</code></td>
-<td>The pull request is from this repository, has a <code>copilot/</code> branch, and is not a draft</td>
+<td><code>agent-done</code> succeeded and the pull request is open</td>
 <td><code>contents: read</code></td>
 <td>Check out <code>main</code> and the pull request. Install tools. Validate, build, smoke test. Save the report.</td>
 </tr>
 <tr>
 <td><code>automerge</code></td>
-<td><code>validate</code> succeeded, <code>AUTOMERGE</code> is not <code>off</code>, the title does not start with <code>[WIP]</code></td>
+<td><code>validate</code> succeeded and <code>AUTOMERGE</code> is not <code>off</code></td>
 <td><code>contents</code>, <code>pull-requests</code>, <code>actions</code>: write</td>
-<td>List the changed files. If all are in <code>apps/&lt;name&gt;/</code>: squash merge, start Deploy, comment the addresses. Otherwise: comment and stop.</td>
+<td>List the changed files. If all are in <code>apps/&lt;name&gt;/</code>: mark the draft as ready, squash merge, start Deploy, comment the addresses. Otherwise: comment and stop.</td>
 </tr>
 <tr>
 <td><code>retry</code></td>
@@ -1385,7 +1431,8 @@ A Content Security Policy violation is a console error. An app that calls anothe
 <td>Count earlier retry comments. Below <code>MAX_RETRIES</code>: comment <code>@copilot</code> with the report. Otherwise: comment that the pipeline stopped.</td>
 </tr>
 </tbody></table></div>
-<p>The merge uses <code>--match-head-commit</code>. The pipeline merges only the commit that it checked.</p>
+<p>The merge sends the checked commit. The pipeline merges only the commit that it checked. A title that starts with <code>[WIP]</code> is not merged.</p>
+<p>A diagram of all triggers, jobs and tags is in the file <code>docs/pipeline.md</code>. GitHub draws it when you open the file in the repository.</p>
 <h3>Why Deploy is started by a dispatch</h3>
 <p>A push or merge made with <code>GITHUB_TOKEN</code> does not start other workflows. The <code>automerge</code> and <code>rollback</code> jobs therefore start Deploy with <code>gh workflow run</code>.
 A dispatch is the exception that GitHub allows.</p>
@@ -1867,6 +1914,9 @@ The setting <strong>Apps address</strong> exists for this case.</p>
 <li>The scope check blocks automatic merges that touch workflows.</li>
 </ul>
 <p>A pull request that edits <code>.github/</code> still opens. It waits for you.</p>
+<h3>Pull requests from strangers</h3>
+<p>The validate workflow uses <code>pull_request_target</code>. A pull request from a fork can start it, but every job is skipped.
+Set the <strong>Pull requests</strong> access to <strong>Collaborators only</strong>, so that the job conditions are not the only protection.</p>
 <h3>The public site</h3>
 <p>A public repository and its Pages site are visible to everyone. Do not put private data in an app or in a request.
 The text of each request stays in the issue.</p>
