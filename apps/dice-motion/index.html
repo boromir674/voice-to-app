@@ -104,7 +104,7 @@
 <body>
   <main>
     <h1>Motion Dice</h1>
-    <p>Tilt or shake your phone and watch the die bounce.</p>
+    <p>Tilt or shake your phone, or drag the die, and watch it bounce.</p>
     <div class="stage" id="stage" aria-label="Die movement area">
       <div class="die" id="die" role="img" aria-label="A three-dimensional die">
         <div class="face front"><span class="pip p5"></span></div>
@@ -252,26 +252,22 @@
       window.removeEventListener('deviceorientation', handleOrientation);
       motionReceived = false;
       try {
-        const permissions = sensors.map(([sensor]) => {
-          try {
-            return typeof sensor.requestPermission === 'function'
-              ? sensor.requestPermission()
-              : Promise.resolve('granted');
-          } catch (error) {
-            return Promise.reject(error);
-          }
-        });
-        const results = await Promise.allSettled(permissions);
+        // iOS shows one prompt; ask sequentially inside the tap so the second call is not rejected.
         let allowed = false;
-        results.forEach((result, index) => {
-          if (result.status === 'fulfilled' && result.value === 'granted') {
-            window.addEventListener(sensors[index][1], sensors[index][2]);
-            allowed = true;
-          }
-        });
+        for (const [sensor, name, handler] of sensors) {
+          try {
+            const result = typeof sensor.requestPermission === 'function'
+              ? await sensor.requestPermission()
+              : 'granted';
+            if (result === 'granted') {
+              window.addEventListener(name, handler);
+              allowed = true;
+            }
+          } catch {}
+        }
         if (!allowed) {
           button.disabled = false;
-          status.textContent = 'Motion access was not allowed. Check your browser or device motion settings, then try again.';
+          status.textContent = 'Motion access was not allowed. You can still drag the die with your finger, or allow motion in settings and tap again.';
           return;
         }
         status.textContent = 'Waiting for motion sensors. Tilt or shake your phone.';
@@ -285,6 +281,26 @@
         status.textContent = 'Could not access motion. Check your browser or device settings, then try again.';
       }
     }
+
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    stage.addEventListener('pointerdown', (event) => {
+      dragging = true;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      stage.setPointerCapture(event.pointerId);
+    });
+    stage.addEventListener('pointermove', (event) => {
+      if (!dragging) return;
+      vx += (event.clientX - lastX) * 12;
+      vy += (event.clientY - lastY) * 12;
+      lastX = event.clientX;
+      lastY = event.clientY;
+    });
+    const stopDrag = () => { dragging = false; };
+    stage.addEventListener('pointerup', stopDrag);
+    stage.addEventListener('pointercancel', stopDrag);
 
     button.addEventListener('click', enableMotion);
     window.addEventListener('resize', centerDie);
