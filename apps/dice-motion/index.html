@@ -137,6 +137,17 @@
     let spinY = 0;
     let spinZ = 0;
     let lastFrame = 0;
+    let sensorTimeout;
+    let motionReceived = false;
+
+    function motionAvailable() {
+      if (motionReceived) return;
+      motionReceived = true;
+      clearTimeout(sensorTimeout);
+      button.disabled = true;
+      button.textContent = 'Motion enabled';
+      status.textContent = 'Tilt or shake your phone to move the die.';
+    }
 
     function clamp(value, min, max) {
       return Math.max(min, Math.min(max, value));
@@ -156,18 +167,23 @@
     }
 
     function handleOrientation(event) {
-      if (event.gamma === null || event.beta === null) return;
+      if (!Number.isFinite(event.gamma) || !Number.isFinite(event.beta)) return;
+      motionAvailable();
       ax = clamp(event.gamma, -45, 45) / 45 * 720;
       ay = clamp(event.beta, -45, 45) / 45 * 720;
     }
 
     function handleMotion(event) {
       const acceleration = event.acceleration;
+      const rotation = event.rotationRate;
+      if (
+        (acceleration && [acceleration.x, acceleration.y].some(Number.isFinite)) ||
+        (rotation && [rotation.alpha, rotation.beta, rotation.gamma].some(Number.isFinite))
+      ) motionAvailable();
       if (acceleration) {
         if (Number.isFinite(acceleration.x)) vx += clamp(acceleration.x, -12, 12) * 18;
         if (Number.isFinite(acceleration.y)) vy -= clamp(acceleration.y, -12, 12) * 18;
       }
-      const rotation = event.rotationRate;
       if (rotation) {
         if (Number.isFinite(rotation.beta)) spinX += clamp(rotation.beta, -180, 180) * .12;
         if (Number.isFinite(rotation.gamma)) spinY += clamp(rotation.gamma, -180, 180) * .12;
@@ -218,25 +234,55 @@
     }
 
     async function enableMotion() {
+      if (window.isSecureContext === false) {
+        status.textContent = 'Motion requires HTTPS. Open this app over a secure connection.';
+        return;
+      }
+      const sensors = [
+        [typeof DeviceMotionEvent !== 'undefined' ? DeviceMotionEvent : null, 'devicemotion', handleMotion],
+        [typeof DeviceOrientationEvent !== 'undefined' ? DeviceOrientationEvent : null, 'deviceorientation', handleOrientation],
+      ].filter(([sensor]) => sensor);
+      if (!sensors.length) {
+        status.textContent = 'Motion sensors are not available in this browser.';
+        return;
+      }
+      button.disabled = true;
+      status.textContent = 'Checking motion access…';
+      window.removeEventListener('devicemotion', handleMotion);
+      window.removeEventListener('deviceorientation', handleOrientation);
+      motionReceived = false;
       try {
-        if (typeof DeviceMotionEvent === 'undefined' && typeof DeviceOrientationEvent === 'undefined') {
-          status.textContent = 'Motion sensors are not available in this browser.';
+        const permissions = sensors.map(([sensor]) => {
+          try {
+            return typeof sensor.requestPermission === 'function'
+              ? sensor.requestPermission()
+              : Promise.resolve('granted');
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        });
+        const results = await Promise.allSettled(permissions);
+        let allowed = false;
+        results.forEach((result, index) => {
+          if (result.status === 'fulfilled' && result.value === 'granted') {
+            window.addEventListener(sensors[index][1], sensors[index][2]);
+            allowed = true;
+          }
+        });
+        if (!allowed) {
+          button.disabled = false;
+          status.textContent = 'Motion access was not allowed. Check your browser or device motion settings, then try again.';
           return;
         }
-        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-          const permission = await DeviceMotionEvent.requestPermission();
-          if (permission !== 'granted') {
-            status.textContent = 'Motion access was not allowed. Tap to try again.';
-            return;
-          }
-        }
-        window.addEventListener('deviceorientation', handleOrientation);
-        window.addEventListener('devicemotion', handleMotion);
-        button.disabled = true;
-        button.textContent = 'Motion enabled';
-        status.textContent = 'Tilt or shake your phone to move the die.';
+        status.textContent = 'Waiting for motion sensors. Tilt or shake your phone.';
+        clearTimeout(sensorTimeout);
+        sensorTimeout = setTimeout(() => {
+          button.disabled = false;
+          status.textContent = 'No motion data received. Check browser or device motion settings, or open the app in your browser, then try again.';
+        }, 5000);
       } catch {
-        status.textContent = 'Could not access motion. Tap to try again.';
+        button.disabled = false;
+        status.textContent = 'Could not access motion. Check your browser or device settings, then try again.';
       }
     }
 
