@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172554">
+  <title>Motion Dice</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: system-ui, sans-serif;
+      background: #eff6ff;
+      color: #172554;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { background: #0f172a; color: #eff6ff; }
+      .stage { background: #172554; border-color: #475569; }
+      button { background: #bfdbfe; color: #172554; }
+    }
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      min-height: 100dvh;
+      padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+      display: grid;
+      place-items: center;
+    }
+    main { width: min(36rem, 100%); text-align: center; }
+    h1 { margin: 0 0 .4rem; font-size: clamp(1.7rem, 7vw, 2.4rem); }
+    p { margin: .4rem 0 1rem; }
+    .stage {
+      position: relative;
+      height: min(58dvh, 30rem);
+      min-height: 16rem;
+      overflow: hidden;
+      border: 2px solid #93c5fd;
+      border-radius: 1.5rem;
+      background: #dbeafe;
+      perspective: 700px;
+      touch-action: none;
+    }
+    .die {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 5.5rem;
+      height: 5.5rem;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+      padding: .7rem;
+      box-sizing: border-box;
+      border: 2px solid #bfdbfe;
+      border-radius: .9rem;
+      background: #fff;
+      box-shadow: inset 0 0 0 1px #dbeafe;
+      backface-visibility: hidden;
+    }
+    .front { transform: translateZ(2.75rem); }
+    .back { transform: rotateY(180deg) translateZ(2.75rem); }
+    .right { transform: rotateY(90deg) translateZ(2.75rem); }
+    .left { transform: rotateY(-90deg) translateZ(2.75rem); }
+    .top { transform: rotateX(90deg) translateZ(2.75rem); }
+    .bottom { transform: rotateX(-90deg) translateZ(2.75rem); }
+    .pip {
+      align-self: center;
+      justify-self: center;
+      width: .8rem;
+      height: .8rem;
+      border-radius: 50%;
+      background: #1d4ed8;
+    }
+    .p1 { grid-area: 1 / 1; }
+    .p2 { grid-area: 1 / 2; }
+    .p3 { grid-area: 1 / 3; }
+    .p4 { grid-area: 2 / 1; }
+    .p5 { grid-area: 2 / 2; }
+    .p6 { grid-area: 2 / 3; }
+    .p7 { grid-area: 3 / 1; }
+    .p8 { grid-area: 3 / 2; }
+    .p9 { grid-area: 3 / 3; }
+    button {
+      min-width: 44px;
+      min-height: 48px;
+      margin-top: 1rem;
+      padding: 0 1.25rem;
+      border: 0;
+      border-radius: .75rem;
+      background: #1d4ed8;
+      color: white;
+      font: inherit;
+      font-weight: 650;
+    }
+    button:disabled { opacity: .7; }
+    #status { min-height: 1.5em; margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Motion Dice</h1>
+    <p>Tilt or shake your phone and watch the die bounce.</p>
+    <div class="stage" id="stage" aria-label="Die movement area">
+      <div class="die" id="die" role="img" aria-label="A three-dimensional die">
+        <div class="face front"><span class="pip p5"></span></div>
+        <div class="face back"><span class="pip p1"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p9"></span></div>
+        <div class="face right"><span class="pip p1"></span><span class="pip p5"></span><span class="pip p9"></span></div>
+        <div class="face left"><span class="pip p1"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p9"></span></div>
+        <div class="face top"><span class="pip p3"></span><span class="pip p7"></span></div>
+        <div class="face bottom"><span class="pip p1"></span><span class="pip p3"></span><span class="pip p5"></span><span class="pip p7"></span><span class="pip p9"></span></div>
+      </div>
+    </div>
+    <button id="enable" type="button">Enable motion</button>
+    <p id="status" aria-live="polite">Enable motion to get started.</p>
+  </main>
+  <script>
+    const stage = document.getElementById('stage');
+    const die = document.getElementById('die');
+    const button = document.getElementById('enable');
+    const status = document.getElementById('status');
+    const size = 88;
+    let x = 0;
+    let y = 0;
+    let vx = 0;
+    let vy = 0;
+    let ax = 0;
+    let ay = 0;
+    let rx = 0;
+    let ry = 0;
+    let rz = 0;
+    let spinX = 0;
+    let spinY = 0;
+    let spinZ = 0;
+    let lastFrame = 0;
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function bounds() {
+      const maxX = Math.max(0, stage.clientWidth - size);
+      const maxY = Math.max(0, stage.clientHeight - size);
+      const marginX = Math.min((Math.SQRT2 - 1) * size / 2, maxX / 2);
+      const marginY = Math.min((Math.SQRT2 - 1) * size / 2, maxY / 2);
+      return {
+        minX: marginX,
+        minY: marginY,
+        x: maxX - marginX,
+        y: maxY - marginY,
+      };
+    }
+
+    function handleOrientation(event) {
+      if (event.gamma === null || event.beta === null) return;
+      ax = clamp(event.gamma, -45, 45) / 45 * 720;
+      ay = clamp(event.beta, -45, 45) / 45 * 720;
+    }
+
+    function handleMotion(event) {
+      const acceleration = event.acceleration;
+      if (acceleration) {
+        if (Number.isFinite(acceleration.x)) vx += clamp(acceleration.x, -12, 12) * 18;
+        if (Number.isFinite(acceleration.y)) vy -= clamp(acceleration.y, -12, 12) * 18;
+      }
+      const rotation = event.rotationRate;
+      if (rotation) {
+        if (Number.isFinite(rotation.beta)) spinX += clamp(rotation.beta, -180, 180) * .12;
+        if (Number.isFinite(rotation.gamma)) spinY += clamp(rotation.gamma, -180, 180) * .12;
+        if (Number.isFinite(rotation.alpha)) spinZ += clamp(rotation.alpha, -180, 180) * .08;
+      }
+    }
+
+    function animate(time) {
+      const dt = lastFrame ? Math.min((time - lastFrame) / 1000, .04) : 0;
+      lastFrame = time;
+      const edge = bounds();
+      x = clamp(x, edge.minX, edge.x);
+      y = clamp(y, edge.minY, edge.y);
+      vx = clamp(vx + ax * dt, -900, 900);
+      vy = clamp(vy + ay * dt, -900, 900);
+      x += vx * dt;
+      y += vy * dt;
+
+      if (x < edge.minX || x > edge.x) {
+        x = clamp(x, edge.minX, edge.x);
+        vx *= -.78;
+        spinY += Math.sign(vx || 1) * 240;
+      }
+      if (y < edge.minY || y > edge.y) {
+        y = clamp(y, edge.minY, edge.y);
+        vy *= -.78;
+        spinX += Math.sign(vy || 1) * 240;
+      }
+
+      const drag = Math.pow(.985, dt * 60);
+      vx *= drag;
+      vy *= drag;
+      spinX *= drag;
+      spinY *= drag;
+      spinZ *= drag;
+      rx += spinX * dt;
+      ry += spinY * dt;
+      rz += spinZ * dt;
+      die.style.transform = `translate3d(${x}px, ${y}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+      requestAnimationFrame(animate);
+    }
+
+    function centerDie() {
+      const edge = bounds();
+      x = (edge.minX + edge.x) / 2;
+      y = (edge.minY + edge.y) / 2;
+      die.style.transform = `translate3d(${x}px, ${y}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+    }
+
+    async function enableMotion() {
+      try {
+        if (typeof DeviceMotionEvent === 'undefined' && typeof DeviceOrientationEvent === 'undefined') {
+          status.textContent = 'Motion sensors are not available in this browser.';
+          return;
+        }
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          const permission = await DeviceMotionEvent.requestPermission();
+          if (permission !== 'granted') {
+            status.textContent = 'Motion access was not allowed. Tap to try again.';
+            return;
+          }
+        }
+        window.addEventListener('deviceorientation', handleOrientation);
+        window.addEventListener('devicemotion', handleMotion);
+        button.disabled = true;
+        button.textContent = 'Motion enabled';
+        status.textContent = 'Tilt or shake your phone to move the die.';
+      } catch {
+        status.textContent = 'Could not access motion. Tap to try again.';
+      }
+    }
+
+    button.addEventListener('click', enableMotion);
+    window.addEventListener('resize', centerDie);
+    centerDie();
+    requestAnimationFrame(animate);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

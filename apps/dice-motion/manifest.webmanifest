@@ -1,0 +1,10 @@
+{
+  "name": "Motion Dice",
+  "short_name": "Motion Dice",
+  "description": "Tilt and shake your phone to roll a bouncing 3D die.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eff6ff",
+  "theme_color": "#172554"
+}
