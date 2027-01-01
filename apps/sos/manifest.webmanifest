@@ -1,0 +1,10 @@
+{
+  "name": "SOS Torch",
+  "short_name": "SOS Torch",
+  "description": "Flash SOS in Morse code with your phone's torch.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#172554"
+}
