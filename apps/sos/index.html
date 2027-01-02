@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172554">
+  <title>SOS Torch</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+    main { width: min(28rem, 100%); text-align: center; }
+    h1 { font-size: clamp(2rem, 9vw, 3rem); margin-bottom: .5rem; }
+    .morse { font-size: 2rem; letter-spacing: .12em; font-weight: bold; }
+    button {
+      min-height: 56px;
+      min-width: 180px;
+      padding: .75rem 1.5rem;
+      border: 0;
+      border-radius: .75rem;
+      background: #1d4ed8;
+      color: white;
+      font: inherit;
+      font-weight: bold;
+    }
+    #status { min-height: 3em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>SOS Torch</h1>
+    <p>Flash your phone's torch in Morse code.</p>
+    <p class="morse" aria-label="S O S in Morse code">··· &nbsp;– – –&nbsp; ···</p>
+    <button id="toggle" type="button">Start SOS</button>
+    <p id="status" role="status" aria-live="polite">Allow camera access to use the torch. Keep this screen open.</p>
+    <p>Flashing light may affect people with photosensitive epilepsy. Do not rely on this app as your only way to call for help.</p>
+  </main>
+  <script>
+    const button = document.getElementById('toggle');
+    const status = document.getElementById('status');
+    const pattern = [
+      [true, 200], [false, 200], [true, 200], [false, 200], [true, 200], [false, 600],
+      [true, 600], [false, 200], [true, 600], [false, 200], [true, 600], [false, 600],
+      [true, 200], [false, 200], [true, 200], [false, 200], [true, 200], [false, 1400],
+    ];
+    let session = 0;
+    let active = false;
+    let track = null;
+    let timer = null;
+
+    function stop(message) {
+      session += 1;
+      active = false;
+      clearTimeout(timer);
+      timer = null;
+      if (track) track.stop();
+      track = null;
+      button.textContent = 'Start SOS';
+      status.textContent = message;
+    }
+
+    async function flash(current, index) {
+      if (current !== session || !track) return;
+      try {
+        await track.applyConstraints({ advanced: [{ torch: pattern[index][0] }] });
+        if (current !== session) return;
+        timer = setTimeout(() => flash(current, (index + 1) % pattern.length), pattern[index][1]);
+      } catch {
+        if (current === session) stop('The torch could not be controlled. SOS has stopped.');
+      }
+    }
+
+    button.addEventListener('click', async () => {
+      if (active) {
+        stop('SOS stopped.');
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = 'Camera access is not available in this browser. SOS cannot start.';
+        return;
+      }
+      active = true;
+      const current = ++session;
+      button.textContent = 'Stop SOS';
+      status.textContent = 'Requesting camera access…';
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        if (current !== session) {
+          stream.getTracks().forEach((item) => item.stop());
+          return;
+        }
+        track = stream.getVideoTracks()[0];
+        if (!track || !track.getCapabilities || !track.getCapabilities().torch) {
+          stream.getTracks().forEach((item) => item.stop());
+          track = null;
+          stop('This device or browser does not support torch control.');
+          return;
+        }
+        track.addEventListener('ended', () => {
+          if (current === session) stop('Camera access ended. SOS has stopped.');
+        });
+        status.textContent = 'SOS is flashing. Keep this screen open and your phone awake.';
+        flash(current, 0);
+      } catch {
+        if (current === session) stop('Camera access failed or was denied. SOS cannot start.');
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && active) stop('SOS stopped because the app was hidden.');
+    });
+    window.addEventListener('pagehide', () => {
+      if (active) stop('SOS stopped because the app was closed.');
+    });
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
